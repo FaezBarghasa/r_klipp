@@ -1,6 +1,6 @@
+use embassy_stm32::Config;
 use embassy_stm32::rcc::*;
 use embassy_stm32::time::Hertz;
-use embassy_stm32::Config;
 
 pub enum ChipId {
     Stm32f103,
@@ -32,4 +32,3 @@ pub fn configure_clocks(chip: ChipId) -> Config {
     }
     config
 }
-

@@ -1,5 +1,5 @@
 use crate::capabilities::ChipCapabilities;
-use crate::traits::{StepTimer, PwmOutput, QuadratureEncoder};
+use crate::traits::{PwmOutput, QuadratureEncoder, StepTimer};
 
 pub struct TimerAllocator<C: ChipCapabilities> {
     _chip: core::marker::PhantomData<C>,
@@ -19,7 +19,7 @@ impl<C: ChipCapabilities> TimerAllocator<C> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::capabilities::{CoreType, ChipCapabilities};
+    use crate::capabilities::{ChipCapabilities, CoreType};
 
     struct MockStm32f407;
     impl ChipCapabilities for MockStm32f407 {

@@ -11,7 +11,9 @@ fn main() {
             direction: true,
             enable_mask: 1 << 0,
         };
-        controller.enqueue_segment(segment).expect("Failed to enqueue segment");
+        controller
+            .enqueue_segment(segment)
+            .expect("Failed to enqueue segment");
     }
 
     let mut bsrr_dummy: u32 = 0;
@@ -21,7 +23,8 @@ fn main() {
     while let Some(_) = controller.dequeue_segment() {
         steps_processed += 1;
         unsafe {
-            controller.execute_next_step_isr(&mut bsrr_dummy as *mut u32, &mut arr_dummy as *mut u32);
+            controller
+                .execute_next_step_isr(&mut bsrr_dummy as *mut u32, &mut arr_dummy as *mut u32);
         }
     }
     println!("Processed {} steps successfully.", steps_processed);

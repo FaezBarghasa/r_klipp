@@ -62,7 +62,9 @@ fn App() -> Element {
                 if job.print_time_left > 1 {
                     job.print_time_left -= 1;
                 }
-                job.progress = ((job.print_time as f32) / (job.print_time + job.print_time_left) as f32) * 100.0;
+                job.progress = ((job.print_time as f32)
+                    / (job.print_time + job.print_time_left) as f32)
+                    * 100.0;
             }
         }
     });
@@ -89,7 +91,6 @@ fn App() -> Element {
             print_job.write().status = "error".to_string();
         }
     };
-
 
     rsx! {
         document::Title { "r_klipp Fluidd Host" }
@@ -334,62 +335,80 @@ mod tests {
 
     #[test]
     fn test_dioxus_views_instantiation() {
-        let mut vdom_dash = VirtualDom::new(|| rsx! {
-            DashboardView {
-                nozzle: HeaterState::default(),
-                bed: HeaterState::default(),
-                toolhead: ToolheadState::default(),
-                print_job: PrintJobState::default(),
-                on_gcode: EventHandler::new(|_| {}),
+        let mut vdom_dash = VirtualDom::new(|| {
+            rsx! {
+                DashboardView {
+                    nozzle: HeaterState::default(),
+                    bed: HeaterState::default(),
+                    toolhead: ToolheadState::default(),
+                    print_job: PrintJobState::default(),
+                    on_gcode: EventHandler::new(|_| {}),
+                }
             }
         });
         vdom_dash.rebuild_in_place();
 
-        let mut vdom_files = VirtualDom::new(|| rsx! {
-            FilesView {
-                on_print: EventHandler::new(|_| {}),
+        let mut vdom_files = VirtualDom::new(|| {
+            rsx! {
+                FilesView {
+                    on_print: EventHandler::new(|_| {}),
+                }
             }
         });
         vdom_files.rebuild_in_place();
 
-        let mut vdom_console = VirtualDom::new(|| rsx! {
-            ConsoleView {
-                on_send: EventHandler::new(|_| {}),
+        let mut vdom_console = VirtualDom::new(|| {
+            rsx! {
+                ConsoleView {
+                    on_send: EventHandler::new(|_| {}),
+                }
             }
         });
         vdom_console.rebuild_in_place();
 
-        let mut vdom_hw = VirtualDom::new(|| rsx! {
-            HardwareView {
-                on_gcode: EventHandler::new(|_| {}),
+        let mut vdom_hw = VirtualDom::new(|| {
+            rsx! {
+                HardwareView {
+                    on_gcode: EventHandler::new(|_| {}),
+                }
             }
         });
         vdom_hw.rebuild_in_place();
 
-        let mut vdom_tune = VirtualDom::new(|| rsx! {
-            TuneView {
-                on_gcode: EventHandler::new(|_| {}),
+        let mut vdom_tune = VirtualDom::new(|| {
+            rsx! {
+                TuneView {
+                    on_gcode: EventHandler::new(|_| {}),
+                }
             }
         });
         vdom_tune.rebuild_in_place();
 
-        let mut vdom_webcam = VirtualDom::new(|| rsx! {
-            WebcamView {}
+        let mut vdom_webcam = VirtualDom::new(|| {
+            rsx! {
+                WebcamView {}
+            }
         });
         vdom_webcam.rebuild_in_place();
 
-        let mut vdom_farm = VirtualDom::new(|| rsx! {
-            FarmView {}
+        let mut vdom_farm = VirtualDom::new(|| {
+            rsx! {
+                FarmView {}
+            }
         });
         vdom_farm.rebuild_in_place();
 
-        let mut vdom_history = VirtualDom::new(|| rsx! {
-            HistoryView {}
+        let mut vdom_history = VirtualDom::new(|| {
+            rsx! {
+                HistoryView {}
+            }
         });
         vdom_history.rebuild_in_place();
 
-        let mut vdom_config = VirtualDom::new(|| rsx! {
-            ConfigureView {}
+        let mut vdom_config = VirtualDom::new(|| {
+            rsx! {
+                ConfigureView {}
+            }
         });
         vdom_config.rebuild_in_place();
     }

@@ -36,7 +36,11 @@ impl ProbeSupervisor {
 
     /// Evaluates touch probe digital pin state and latches position on contact
     pub fn on_probe_pin_change(&mut self, pin_high: bool, current_pos: [f64; 3]) -> bool {
-        let is_contact = if self.probe_active_low { !pin_high } else { pin_high };
+        let is_contact = if self.probe_active_low {
+            !pin_high
+        } else {
+            pin_high
+        };
 
         if self.state == ProbeState::ProbingToward && is_contact {
             self.state = ProbeState::TriggeredContact;

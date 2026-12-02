@@ -1,4 +1,3 @@
-
 pub enum MotorError {
     Fault,
     NotEnabled,
@@ -30,4 +29,7 @@ pub trait DirectFOCControl {
     async fn set_currents(&mut self, i_d: f32, i_q: f32);
 }
 
-pub trait DriverInterface: StepDirControl + AnalogVoltageControl + DigitalBusControl + DirectFOCControl {}
+pub trait DriverInterface:
+    StepDirControl + AnalogVoltageControl + DigitalBusControl + DirectFOCControl
+{
+}

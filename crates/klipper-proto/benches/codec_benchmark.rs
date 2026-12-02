@@ -1,8 +1,8 @@
-use criterion::{criterion_group, criterion_main, Criterion, black_box};
+use bytes::BytesMut;
+use criterion::{Criterion, black_box, criterion_group, criterion_main};
 use klipper_proto::codec::KlipperCodec;
 use klipper_proto::commands::{Command, Message};
-use bytes::BytesMut;
-use tokio_util::codec::{Encoder, Decoder};
+use tokio_util::codec::{Decoder, Encoder};
 
 fn benchmark_encode(c: &mut Criterion) {
     let mut codec = KlipperCodec::new();
@@ -13,7 +13,9 @@ fn benchmark_encode(c: &mut Criterion) {
         b.iter(|| {
             buffer.clear();
             // Black box prevents the compiler from optimizing away the operation
-            codec.encode(black_box(message.clone()), &mut buffer).unwrap();
+            codec
+                .encode(black_box(message.clone()), &mut buffer)
+                .unwrap();
         })
     });
 }
@@ -35,4 +37,3 @@ fn benchmark_decode(c: &mut Criterion) {
 
 criterion_group!(benches, benchmark_encode, benchmark_decode);
 criterion_main!(benches);
-

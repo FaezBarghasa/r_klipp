@@ -21,7 +21,11 @@ impl Kinematics for FiveAxisKinematics {
         let rotary_a = cartesian[3]; // A-axis rotation in radians
 
         let rotation_matrix = Matrix3x3::from_euler_angles(rotary_a as f32, 0.0, 0.0);
-        let tool_vec_f32 = [self.tool_vector[0] as f32, self.tool_vector[1] as f32, self.tool_vector[2] as f32];
+        let tool_vec_f32 = [
+            self.tool_vector[0] as f32,
+            self.tool_vector[1] as f32,
+            self.tool_vector[2] as f32,
+        ];
         let tool_offset = rotation_matrix * tool_vec_f32;
 
         let compensated_linear = [

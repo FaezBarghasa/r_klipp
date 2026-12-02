@@ -10,10 +10,24 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum OpenPnpCommand {
-    MoveTo { x: Option<f64>, y: Option<f64>, z: Option<f64>, rotation: Option<f64>, feedrate: Option<f64> },
-    Vacuum { head_index: u8, enable: bool },
-    TriggerCamera { camera_index: u8 },
-    AdvanceFeeder { slot_id: u8, pitch_mm: f32 },
+    MoveTo {
+        x: Option<f64>,
+        y: Option<f64>,
+        z: Option<f64>,
+        rotation: Option<f64>,
+        feedrate: Option<f64>,
+    },
+    Vacuum {
+        head_index: u8,
+        enable: bool,
+    },
+    TriggerCamera {
+        camera_index: u8,
+    },
+    AdvanceFeeder {
+        slot_id: u8,
+        pitch_mm: f32,
+    },
     HomeAll,
     RawGcode(String),
 }
@@ -33,16 +47,25 @@ impl OpenPnpBridge {
 
         if trimmed.starts_with("M800") {
             // Vacuum ON (Head 1)
-            return Some(OpenPnpCommand::Vacuum { head_index: 0, enable: true });
+            return Some(OpenPnpCommand::Vacuum {
+                head_index: 0,
+                enable: true,
+            });
         } else if trimmed.starts_with("M801") {
             // Vacuum OFF (Head 1)
-            return Some(OpenPnpCommand::Vacuum { head_index: 0, enable: false });
+            return Some(OpenPnpCommand::Vacuum {
+                head_index: 0,
+                enable: false,
+            });
         } else if trimmed.starts_with("M810") {
             // Trigger Camera
             return Some(OpenPnpCommand::TriggerCamera { camera_index: 0 });
         } else if trimmed.starts_with("M820") {
             // Feed command e.g. M820 S4 P4.0
-            return Some(OpenPnpCommand::AdvanceFeeder { slot_id: 4, pitch_mm: 4.0 });
+            return Some(OpenPnpCommand::AdvanceFeeder {
+                slot_id: 4,
+                pitch_mm: 4.0,
+            });
         }
 
         Some(OpenPnpCommand::RawGcode(trimmed.to_string()))
@@ -57,7 +80,10 @@ mod tests {
     fn test_openpnp_gcode_translation() {
         assert_eq!(
             OpenPnpBridge::translate_line("M800"),
-            Some(OpenPnpCommand::Vacuum { head_index: 0, enable: true })
+            Some(OpenPnpCommand::Vacuum {
+                head_index: 0,
+                enable: true
+            })
         );
 
         assert_eq!(

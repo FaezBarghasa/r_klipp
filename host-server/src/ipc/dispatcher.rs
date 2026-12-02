@@ -1,7 +1,7 @@
 use dashmap::DashMap;
 use serde_json::Value;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use tokio::sync::oneshot;
 
 /// High performance JSON-RPC Request/Response Matcher.

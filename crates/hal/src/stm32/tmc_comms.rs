@@ -9,5 +9,4 @@ impl HighSpeedSpi for Stm32HighSpeedSpi {
     }
 }
 
-
 // Implementation for single-wire UART will be added here.

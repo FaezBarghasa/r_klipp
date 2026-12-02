@@ -11,7 +11,10 @@ pub struct LowPassFilter {
 
 impl LowPassFilter {
     pub fn new(alpha: f64, initial: f64) -> Self {
-        Self { alpha, val: initial }
+        Self {
+            alpha,
+            val: initial,
+        }
     }
 }
 

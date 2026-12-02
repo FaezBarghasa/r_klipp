@@ -31,15 +31,17 @@ pub enum Error<E> {
 #[cfg(test)]
 mod tests {
     extern crate std;
-    use std::vec;
     use super::*;
+    use embedded_hal_mock::eh1::digital::{
+        Mock as PinMock, State as PinState, Transaction as PinTransaction,
+    };
     use embedded_hal_mock::eh1::serial::{Mock as SerialMock, Transaction as SerialTransaction};
-    use embedded_hal_mock::eh1::digital::{Mock as PinMock, State as PinState, Transaction as PinTransaction};
+    use std::vec;
 
-    #[cfg(feature = "tmc2209")]
-    use tmc2209::{Tmc2209, SlaveAddress};
     #[cfg(feature = "tmc2208")]
-    use tmc2208::{Tmc2208, SlaveAddress as Tmc2208SlaveAddress};
+    use tmc2208::{SlaveAddress as Tmc2208SlaveAddress, Tmc2208};
+    #[cfg(feature = "tmc2209")]
+    use tmc2209::{SlaveAddress, Tmc2209};
 
     /// Tests the initialization sequence for a TMC2209 driver.
     #[test]
@@ -119,4 +121,3 @@ mod tests {
         en_pin.done();
     }
 }
-

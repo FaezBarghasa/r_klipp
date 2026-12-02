@@ -41,7 +41,7 @@ pub use mock_time::{Duration, Instant};
 #[cfg(test)]
 mod mock_time {
     use std::sync::atomic::{AtomicU64, Ordering};
-    
+
     static MOCK_TICKS: AtomicU64 = AtomicU64::new(1_000_000);
 
     #[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
@@ -51,7 +51,9 @@ mod mock_time {
 
     impl Instant {
         pub fn now() -> Self {
-            Self { ticks: MOCK_TICKS.load(Ordering::SeqCst) }
+            Self {
+                ticks: MOCK_TICKS.load(Ordering::SeqCst),
+            }
         }
         pub const fn from_ticks(ticks: u64) -> Self {
             Self { ticks }
@@ -60,7 +62,9 @@ mod mock_time {
             self.ticks
         }
         pub fn duration_since(&self, other: Self) -> Duration {
-            Duration { micros: self.ticks.saturating_sub(other.ticks) }
+            Duration {
+                micros: self.ticks.saturating_sub(other.ticks),
+            }
         }
     }
 
@@ -71,10 +75,14 @@ mod mock_time {
 
     impl Duration {
         pub fn from_secs(secs: u64) -> Self {
-            Self { micros: secs * 1_000_000 }
+            Self {
+                micros: secs * 1_000_000,
+            }
         }
         pub fn from_millis(millis: u64) -> Self {
-            Self { micros: millis * 1000 }
+            Self {
+                micros: millis * 1000,
+            }
         }
         pub fn as_micros(&self) -> u64 {
             self.micros
@@ -94,7 +102,10 @@ mod mock_time {
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum SafetyError {
     /// Temperature rose faster than the configured maximum rate.
-    ThermalRunaway { heater_id: usize, rate_of_change: f32 },
+    ThermalRunaway {
+        heater_id: usize,
+        rate_of_change: f32,
+    },
     /// Temperature is below the configured minimum limit, suggesting a sensor short.
     TempTooLow { heater_id: usize, temp: f32 },
     /// Temperature is above the configured maximum limit, suggesting a sensor disconnect.
@@ -147,23 +158,33 @@ impl ThermalMonitor {
 
         // 1. Check for min/max temperature sensor failure.
         if current_temp < self.min_temp_limit {
-            return Err(SafetyError::TempTooLow { heater_id, temp: current_temp });
+            return Err(SafetyError::TempTooLow {
+                heater_id,
+                temp: current_temp,
+            });
         }
         if current_temp > self.max_temp_limit {
-            return Err(SafetyError::TempTooHigh { heater_id, temp: current_temp });
+            return Err(SafetyError::TempTooHigh {
+                heater_id,
+                temp: current_temp,
+            });
         }
 
         // 2. Check for thermal runaway (rate of change).
         // Skip the first check as we need a time delta.
         if self.last_check_time.as_ticks() > 0 {
-            let delta_time_s = now.duration_since(self.last_check_time).as_micros() as f32 / 1_000_000.0;
+            let delta_time_s =
+                now.duration_since(self.last_check_time).as_micros() as f32 / 1_000_000.0;
             // Avoid division by zero and nonsensical checks on very short intervals.
             if delta_time_s > 0.1 {
                 let delta_temp = current_temp - self.last_temp;
                 let rate_of_change = delta_temp / delta_time_s;
 
                 if rate_of_change > self.max_rate_celsius_per_sec {
-                    return Err(SafetyError::ThermalRunaway { heater_id, rate_of_change });
+                    return Err(SafetyError::ThermalRunaway {
+                        heater_id,
+                        rate_of_change,
+                    });
                 }
             }
         }
@@ -179,7 +200,12 @@ impl ThermalMonitor {
 /// The main safety supervisor for the entire MCU.
 /// It aggregates all safety-critical components.
 #[cfg(feature = "embassy-rt")]
-pub struct SafetyMonitor<'a, T: embassy_stm32::wdg::Instance, const NUM_HEATERS: usize, const NUM_TASKS: usize> {
+pub struct SafetyMonitor<
+    'a,
+    T: embassy_stm32::wdg::Instance,
+    const NUM_HEATERS: usize,
+    const NUM_TASKS: usize,
+> {
     thermal_monitors: [ThermalMonitor; NUM_HEATERS],
     watchdog: IndependentWatchdog<'a, T>,
     /// Global flag indicating an emergency stop has been triggered.
@@ -192,7 +218,9 @@ pub struct SafetyMonitor<'a, T: embassy_stm32::wdg::Instance, const NUM_HEATERS:
 }
 
 #[cfg(feature = "embassy-rt")]
-impl<'a, T: embassy_stm32::wdg::Instance, const NUM_HEATERS: usize, const NUM_TASKS: usize> SafetyMonitor<'a, T, NUM_HEATERS, NUM_TASKS> {
+impl<'a, T: embassy_stm32::wdg::Instance, const NUM_HEATERS: usize, const NUM_TASKS: usize>
+    SafetyMonitor<'a, T, NUM_HEATERS, NUM_TASKS>
+{
     /// Creates a new `SafetyMonitor`.
     pub fn new(
         thermal_monitors: [ThermalMonitor; NUM_HEATERS],
@@ -224,7 +252,9 @@ impl<'a, T: embassy_stm32::wdg::Instance, const NUM_HEATERS: usize, const NUM_TA
     /// A high bit indicates a fault.
     pub fn check_stepper_faults(&mut self, fault_pin_states: u8) {
         if fault_pin_states != 0 {
-            self.trigger_emergency_stop(SafetyError::StepperDriverFault { driver_mask: fault_pin_states });
+            self.trigger_emergency_stop(SafetyError::StepperDriverFault {
+                driver_mask: fault_pin_states,
+            });
         }
     }
 
@@ -264,4 +294,3 @@ impl<'a, T: embassy_stm32::wdg::Instance, const NUM_HEATERS: usize, const NUM_TA
         self.watchdog.pet();
     }
 }
-

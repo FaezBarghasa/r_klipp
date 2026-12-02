@@ -1,6 +1,6 @@
 //! Strict Schema Validation for Printer Configuration.
 
-use crate::models::{PrinterConfig, AxisConfig, HeaterConfig};
+use crate::models::{AxisConfig, HeaterConfig, PrinterConfig};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ValidationError {
@@ -19,15 +19,21 @@ pub fn validate_printer_config(config: &PrinterConfig) -> Result<(), Vec<Validat
     // 1. Kinematics validation
     let kin = config.kinematics.to_lowercase();
     if kin != "cartesian" && kin != "corexy" && kin != "delta" {
-        errors.push(ValidationError::InvalidKinematics(config.kinematics.clone()));
+        errors.push(ValidationError::InvalidKinematics(
+            config.kinematics.clone(),
+        ));
     }
 
     // 2. Velocity & Acceleration
     if config.max_velocity <= 0.0 {
-        errors.push(ValidationError::NonPositiveMaxVelocity(config.max_velocity as u32));
+        errors.push(ValidationError::NonPositiveMaxVelocity(
+            config.max_velocity as u32,
+        ));
     }
     if config.max_accel <= 0.0 {
-        errors.push(ValidationError::NonPositiveMaxAccel(config.max_accel as u32));
+        errors.push(ValidationError::NonPositiveMaxAccel(
+            config.max_accel as u32,
+        ));
     }
 
     // 3. Axes validation
@@ -98,7 +104,10 @@ fn validate_heater(name: &str, heater: &HeaterConfig, errors: &mut Vec<Validatio
     if heater.min_temp >= heater.max_temp {
         errors.push(ValidationError::InvalidHeaterConfig {
             heater: name.to_string(),
-            reason: format!("min_temp ({}) must be strictly less than max_temp ({})", heater.min_temp, heater.max_temp),
+            reason: format!(
+                "min_temp ({}) must be strictly less than max_temp ({})",
+                heater.min_temp, heater.max_temp
+            ),
         });
     }
     if heater.heater_pin.trim().is_empty() {
@@ -118,7 +127,7 @@ fn validate_heater(name: &str, heater: &HeaterConfig, errors: &mut Vec<Validatio
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::models::{AxisConfig, StepperConfig, StepperAxes};
+    use crate::models::{AxisConfig, StepperAxes, StepperConfig};
 
     #[test]
     fn test_valid_config() {

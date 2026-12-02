@@ -56,6 +56,7 @@
       <sourceFolder url="file://$MODULE_DIR$/host-server/tests" isTestSource="true" />
       <sourceFolder url="file://$MODULE_DIR$/host-ui/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/host-ui/tests" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/host-ui/examples" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/target" />
     </content>
     <orderEntry type="inheritedJdk" />

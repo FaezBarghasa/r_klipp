@@ -38,7 +38,10 @@ pub enum StateEvent {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TransitionError {
-    InvalidTransition { current: PrinterState, event: StateEvent },
+    InvalidTransition {
+        current: PrinterState,
+        event: StateEvent,
+    },
     NotHomed,
 }
 
@@ -102,7 +105,9 @@ impl GlobalStateMachine {
                 self.state = PrinterState::Printing;
                 Ok(self.state.clone())
             }
-            (PrinterState::Printing, StateEvent::FinishPrint) | (PrinterState::Paused, StateEvent::CancelPrint) | (PrinterState::Printing, StateEvent::CancelPrint) => {
+            (PrinterState::Printing, StateEvent::FinishPrint)
+            | (PrinterState::Paused, StateEvent::CancelPrint)
+            | (PrinterState::Printing, StateEvent::CancelPrint) => {
                 self.state = PrinterState::Idle;
                 Ok(self.state.clone())
             }
@@ -138,21 +143,42 @@ mod tests {
         assert!(sm.transition(StateEvent::StartPrint).is_err());
 
         // Homing flow
-        assert_eq!(sm.transition(StateEvent::StartHoming).unwrap(), PrinterState::Homing);
-        assert_eq!(sm.transition(StateEvent::HomingComplete).unwrap(), PrinterState::Idle);
+        assert_eq!(
+            sm.transition(StateEvent::StartHoming).unwrap(),
+            PrinterState::Homing
+        );
+        assert_eq!(
+            sm.transition(StateEvent::HomingComplete).unwrap(),
+            PrinterState::Idle
+        );
         assert!(sm.is_homed());
 
         // Print -> Pause -> Resume -> Finish
-        assert_eq!(sm.transition(StateEvent::StartPrint).unwrap(), PrinterState::Printing);
-        assert_eq!(sm.transition(StateEvent::PausePrint).unwrap(), PrinterState::Paused);
-        assert_eq!(sm.transition(StateEvent::ResumePrint).unwrap(), PrinterState::Printing);
-        assert_eq!(sm.transition(StateEvent::FinishPrint).unwrap(), PrinterState::Idle);
+        assert_eq!(
+            sm.transition(StateEvent::StartPrint).unwrap(),
+            PrinterState::Printing
+        );
+        assert_eq!(
+            sm.transition(StateEvent::PausePrint).unwrap(),
+            PrinterState::Paused
+        );
+        assert_eq!(
+            sm.transition(StateEvent::ResumePrint).unwrap(),
+            PrinterState::Printing
+        );
+        assert_eq!(
+            sm.transition(StateEvent::FinishPrint).unwrap(),
+            PrinterState::Idle
+        );
     }
 
     #[test]
     fn test_emergency_stop_from_any_state() {
         let mut sm = GlobalStateMachine::new();
         sm.transition(StateEvent::EmergencyStop).unwrap();
-        assert!(matches!(sm.state(), PrinterState::Error(FaultReason::EmergencyStopPressed)));
+        assert!(matches!(
+            sm.state(),
+            PrinterState::Error(FaultReason::EmergencyStopPressed)
+        ));
     }
 }

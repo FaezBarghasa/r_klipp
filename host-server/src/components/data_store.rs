@@ -1,10 +1,10 @@
 //! Time-series ring buffer for storing temperature and sensor history.
 //! 1-to-1 replacement of Moonraker's `data_store.py`.
 
+use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 use tokio::sync::RwLock;
-use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SensorDataPoint {
@@ -37,9 +37,18 @@ impl DataStore {
         }
     }
 
-    pub async fn add_point(&self, sensor_name: &str, time: f64, temperature: f32, target: f32, power: f32) {
+    pub async fn add_point(
+        &self,
+        sensor_name: &str,
+        time: f64,
+        temperature: f32,
+        target: f32,
+        power: f32,
+    ) {
         let mut sensors = self.sensors.write().await;
-        let deque = sensors.entry(sensor_name.to_string()).or_insert_with(VecDeque::new);
+        let deque = sensors
+            .entry(sensor_name.to_string())
+            .or_insert_with(VecDeque::new);
 
         deque.push_back(SensorDataPoint {
             time,
@@ -100,13 +109,16 @@ impl DataStore {
                 times.push(pt.time);
             }
 
-            res.insert(name.clone(), SensorHistory {
-                name: name.clone(),
-                temperatures,
-                targets,
-                powers,
-                times,
-            });
+            res.insert(
+                name.clone(),
+                SensorHistory {
+                    name: name.clone(),
+                    temperatures,
+                    targets,
+                    powers,
+                    times,
+                },
+            );
         }
 
         res

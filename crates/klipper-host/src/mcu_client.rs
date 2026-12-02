@@ -90,7 +90,6 @@ async fn mcu_comm_loop(
     Ok(())
 }
 
-
 /// The main task for the mock MCU client, used with `--mock-mcu`.
 pub async fn run_mock_mcu(mut mcu_rx: Receiver<McuCommand>, state: Arc<Mutex<PrinterState>>) {
     info!("Mock MCU is running.");
@@ -120,4 +119,3 @@ pub async fn run_mock_mcu(mut mcu_rx: Receiver<McuCommand>, state: Arc<Mutex<Pri
         info!("[Mock MCU] Command processed successfully.");
     }
 }
-

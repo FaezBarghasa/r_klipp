@@ -1,9 +1,10 @@
-use dioxus::prelude::*;
 use crate::ui::*;
+use dioxus::prelude::*;
 
 #[component]
 pub fn ConfigureView() -> Element {
-    let mut config_text = use_signal(|| r#"[include mainsail.cfg]
+    let mut config_text = use_signal(|| {
+        r#"[include mainsail.cfg]
 [include fluidd.cfg]
 
 [mcu]
@@ -42,7 +43,9 @@ sensor_type: ATC Semitec 104GT-2
 sensor_pin: PA2
 min_temp: 0
 max_temp: 300
-"#.to_string());
+"#
+        .to_string()
+    });
 
     rsx! {
         div {

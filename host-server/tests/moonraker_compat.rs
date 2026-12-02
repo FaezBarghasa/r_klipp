@@ -1,10 +1,10 @@
-use actix_web::{test, web, App};
+use actix_web::{App, test, web};
 use std::sync::Arc;
-use tokio::sync::{broadcast, mpsc, RwLock};
+use tokio::sync::{RwLock, broadcast, mpsc};
 
 use host_server::api::{
-    get_printer_info, get_server_files_list, get_server_info,
-    query_printer_objects, AppState, MachineState,
+    AppState, MachineState, get_printer_info, get_server_files_list, get_server_info,
+    query_printer_objects,
 };
 use host_server::db::Database;
 
@@ -25,7 +25,10 @@ async fn test_moonraker_schema_conformance() {
         telemetry_broadcaster: telemetry_tx,
         mcu_cmd_sender: mcu_tx,
         machine_state,
-        file_manager: Arc::new(host_server::components::FileManager::new("/tmp/test_gcodes", "/tmp/test_config")),
+        file_manager: Arc::new(host_server::components::FileManager::new(
+            "/tmp/test_gcodes",
+            "/tmp/test_config",
+        )),
         job_queue: Arc::new(host_server::components::JobQueue::new()),
         data_store: Arc::new(host_server::components::DataStore::new(600.0)),
         machine_mgr: Arc::new(host_server::components::MachineManager::new()),
@@ -39,7 +42,10 @@ async fn test_moonraker_schema_conformance() {
             .app_data(app_state)
             .route("/printer/info", web::get().to(get_printer_info))
             .route("/server/info", web::get().to(get_server_info))
-            .route("/printer/objects/query", web::get().to(query_printer_objects))
+            .route(
+                "/printer/objects/query",
+                web::get().to(query_printer_objects),
+            )
             .route("/server/files/list", web::get().to(get_server_files_list)),
     )
     .await;
@@ -67,7 +73,9 @@ async fn test_moonraker_schema_conformance() {
     assert!(srv_res.get("api_version").is_some());
 
     // 3. /printer/objects/query status keys
-    let req = test::TestRequest::get().uri("/printer/objects/query").to_request();
+    let req = test::TestRequest::get()
+        .uri("/printer/objects/query")
+        .to_request();
     let resp = test::call_service(&app, req).await;
     let objects: serde_json::Value = test::read_body_json(resp).await;
 

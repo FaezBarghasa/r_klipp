@@ -222,9 +222,21 @@ fn test_klipperscreen_full_suite() {
 
     // 5. Verify Fans Model
     let fans = vec![
-        FanDevice { name: "Part Fan".into(), speed: 1.0, changeable: true },
-        FanDevice { name: "Aux Fan".into(), speed: 0.5, changeable: true },
-        FanDevice { name: "Chamber Fan".into(), speed: 0.25, changeable: false },
+        FanDevice {
+            name: "Part Fan".into(),
+            speed: 1.0,
+            changeable: true,
+        },
+        FanDevice {
+            name: "Aux Fan".into(),
+            speed: 0.5,
+            changeable: true,
+        },
+        FanDevice {
+            name: "Chamber Fan".into(),
+            speed: 0.25,
+            changeable: false,
+        },
     ];
     app.set_fans(Rc::new(slint::VecModel::from(fans)).into());
     assert_eq!(app.get_fans().row_count(), 3);
@@ -249,14 +261,26 @@ fn test_klipperscreen_full_suite() {
     ];
     app.set_gcode_files(Rc::new(slint::VecModel::from(files)).into());
     assert_eq!(app.get_gcode_files().row_count(), 2);
-    assert_eq!(app.get_gcode_files().row_data(0).unwrap().name, "stealthburner.gcode");
+    assert_eq!(
+        app.get_gcode_files().row_data(0).unwrap().name,
+        "stealthburner.gcode"
+    );
     assert!(!app.get_gcode_files().row_data(0).unwrap().is_dir);
 
     // 7. Verify Console Lines Model
     let lines = vec![
-        ConsoleLine { text: "Connecting to Moonraker...".into(), is_input: false },
-        ConsoleLine { text: "G28".into(), is_input: true },
-        ConsoleLine { text: "ok".into(), is_input: false },
+        ConsoleLine {
+            text: "Connecting to Moonraker...".into(),
+            is_input: false,
+        },
+        ConsoleLine {
+            text: "G28".into(),
+            is_input: true,
+        },
+        ConsoleLine {
+            text: "ok".into(),
+            is_input: false,
+        },
     ];
     app.set_console_lines(Rc::new(slint::VecModel::from(lines)).into());
     assert_eq!(app.get_console_lines().row_count(), 3);
@@ -264,19 +288,20 @@ fn test_klipperscreen_full_suite() {
     assert!(app.get_console_lines().row_data(1).unwrap().is_input);
 
     // 8. Verify WiFi Networks Model
-    let networks = vec![
-        WifiNetwork {
-            ssid: "Workshop_WiFi".into(),
-            bssid: "00:11:22:33:44:55".into(),
-            signal: 88,
-            connected: true,
-            known: true,
-            security: "WPA2".into(),
-        },
-    ];
+    let networks = vec![WifiNetwork {
+        ssid: "Workshop_WiFi".into(),
+        bssid: "00:11:22:33:44:55".into(),
+        signal: 88,
+        connected: true,
+        known: true,
+        security: "WPA2".into(),
+    }];
     app.set_networks(Rc::new(slint::VecModel::from(networks)).into());
     assert_eq!(app.get_networks().row_count(), 1);
-    assert_eq!(app.get_networks().row_data(0).unwrap().ssid, "Workshop_WiFi");
+    assert_eq!(
+        app.get_networks().row_data(0).unwrap().ssid,
+        "Workshop_WiFi"
+    );
     assert!(app.get_networks().row_data(0).unwrap().connected);
 
     // 9. Verify System Metrics

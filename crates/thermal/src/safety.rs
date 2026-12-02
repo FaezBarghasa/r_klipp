@@ -30,7 +30,11 @@ pub struct RunawayWatchdog {
 }
 
 impl RunawayWatchdog {
-    pub fn new(config: RunawayWatchdogConfig, initial_temp: f32, initial_timestamp_ms: u32) -> Self {
+    pub fn new(
+        config: RunawayWatchdogConfig,
+        initial_temp: f32,
+        initial_timestamp_ms: u32,
+    ) -> Self {
         Self {
             config,
             last_temp_c: initial_temp,
@@ -45,7 +49,12 @@ impl RunawayWatchdog {
     }
 
     /// Evaluates thermal boundaries and runaway conditions. Returns `true` if E-Stop is triggered.
-    pub fn check_temperature(&mut self, current_temp_c: f32, current_timestamp_ms: u32, heater_active: bool) -> bool {
+    pub fn check_temperature(
+        &mut self,
+        current_temp_c: f32,
+        current_timestamp_ms: u32,
+        heater_active: bool,
+    ) -> bool {
         if self.e_stop_triggered {
             return true;
         }
@@ -113,7 +122,13 @@ impl HeaterSafety {
         }
     }
 
-    pub fn update(&mut self, time_s: f64, current_temp: f64, _target_temp: f64, heater_on: bool) -> ThermalState {
+    pub fn update(
+        &mut self,
+        time_s: f64,
+        current_temp: f64,
+        _target_temp: f64,
+        heater_on: bool,
+    ) -> ThermalState {
         if current_temp > self.limits.max_temp {
             return ThermalState::Shutdown;
         }

@@ -9,7 +9,12 @@ pub struct CartesianMapper {
 }
 
 impl CartesianMapper {
-    pub fn new(x_steps_per_mm: f64, y_steps_per_mm: f64, z_steps_per_mm: f64, e_steps_per_mm: f64) -> Self {
+    pub fn new(
+        x_steps_per_mm: f64,
+        y_steps_per_mm: f64,
+        z_steps_per_mm: f64,
+        e_steps_per_mm: f64,
+    ) -> Self {
         Self {
             x_steps_per_mm,
             y_steps_per_mm,

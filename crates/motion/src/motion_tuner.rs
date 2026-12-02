@@ -1,6 +1,6 @@
 #![no_std]
-use libm;
 use crate::tuner_trait::{AutoTuner, TunerState};
+use libm;
 
 /// A motion auto-tuner based on Step-Response Identification.
 ///
@@ -81,7 +81,9 @@ impl AutoTuner for MotionStepTuner {
                 }
 
                 // Record time to reach 90% of the step (Rise Time)
-                if self.rise_time_90 == 0.0 && (measurement - self.initial_measurement) >= target_reached {
+                if self.rise_time_90 == 0.0
+                    && (measurement - self.initial_measurement) >= target_reached
+                {
                     self.rise_time_90 = elapsed;
                 }
 
@@ -98,8 +100,14 @@ impl AutoTuner for MotionStepTuner {
             }
             MotionPhase::Analyzing => {
                 // Calculate system parameters based on Step Response
-                let rise_time = if self.rise_time_90 > 0.001 { self.rise_time_90 } else { 0.1 };
-                let overshoot_ratio = (self.peak_overshoot - self.initial_measurement - self.target_step) / self.target_step;
+                let rise_time = if self.rise_time_90 > 0.001 {
+                    self.rise_time_90
+                } else {
+                    0.1
+                };
+                let overshoot_ratio =
+                    (self.peak_overshoot - self.initial_measurement - self.target_step)
+                        / self.target_step;
 
                 // Estimate equivalent time constant (T) and gain (K)
                 // Simplified first-order plus dead-time (FOPDT) approximation

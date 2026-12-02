@@ -1,4 +1,4 @@
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use std::path::{Path, PathBuf};
 use tokio::fs;
 
@@ -108,7 +108,12 @@ impl FileManager {
     }
 
     /// Move or rename a file within a sandbox root.
-    pub async fn move_file(&self, root_name: &str, source_path: &str, dest_path: &str) -> Result<()> {
+    pub async fn move_file(
+        &self,
+        root_name: &str,
+        source_path: &str,
+        dest_path: &str,
+    ) -> Result<()> {
         let root = self.get_root(root_name)?;
         let src = self.sanitize_path(root, source_path)?;
         let dst = self.sanitize_path(root, dest_path)?;
@@ -123,7 +128,12 @@ impl FileManager {
     }
 
     /// Copy a file within a sandbox root.
-    pub async fn copy_file(&self, root_name: &str, source_path: &str, dest_path: &str) -> Result<()> {
+    pub async fn copy_file(
+        &self,
+        root_name: &str,
+        source_path: &str,
+        dest_path: &str,
+    ) -> Result<()> {
         let root = self.get_root(root_name)?;
         let src = self.sanitize_path(root, source_path)?;
         let dst = self.sanitize_path(root, dest_path)?;

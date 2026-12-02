@@ -1,7 +1,7 @@
 //! Property-Based Testing for Trapezoidal and S-Curve Motion Planners.
 
+use motion::planner::{MotionConstraints, plan_segment};
 use motion::trapezoidal::{TrapezoidalConstraints, TrapezoidalProfile};
-use motion::planner::{plan_segment, MotionConstraints};
 use nalgebra::Vector3;
 use proptest::prelude::*;
 

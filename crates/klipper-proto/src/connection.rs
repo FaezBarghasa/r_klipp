@@ -52,7 +52,9 @@ impl ConnectionManager {
     pub fn trigger_reconnect(&mut self) {
         match self.state {
             ConnectionState::Reconnecting { attempt } if attempt < self.max_reconnect_attempts => {
-                self.state = ConnectionState::Reconnecting { attempt: attempt + 1 };
+                self.state = ConnectionState::Reconnecting {
+                    attempt: attempt + 1,
+                };
             }
             ConnectionState::Reconnecting { .. } => {
                 self.state = ConnectionState::Faulted;

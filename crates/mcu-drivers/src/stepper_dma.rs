@@ -40,6 +40,12 @@ pub struct DmaStepEngine {
     pub underrun_flag: AtomicBool,
 }
 
+impl Default for DmaStepEngine {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl DmaStepEngine {
     pub const fn new() -> Self {
         Self {
@@ -82,9 +88,15 @@ impl DmaStepEngine {
         let next_active = if current_active == 0 { 1 } else { 0 };
 
         let (next_ptr, next_len) = if next_active == 0 {
-            (self.buffer_a.as_ptr(), self.buffer_a_len.load(Ordering::Acquire))
+            (
+                self.buffer_a.as_ptr(),
+                self.buffer_a_len.load(Ordering::Acquire),
+            )
         } else {
-            (self.buffer_b.as_ptr(), self.buffer_b_len.load(Ordering::Acquire))
+            (
+                self.buffer_b.as_ptr(),
+                self.buffer_b_len.load(Ordering::Acquire),
+            )
         };
 
         if next_len == 0 {

@@ -32,7 +32,14 @@ impl FiveAxisRtcpKinematics {
     }
 
     /// Computes machine XYZ position to keep tool tip at workpiece (X, Y, Z) given tool tilt angle B (rad) and table rotation C (rad)
-    pub fn compute_rtcp_machine_coords(&self, tip_x: f64, tip_y: f64, tip_z: f64, tilt_b_rad: f64, table_c_rad: f64) -> (f64, f64, f64) {
+    pub fn compute_rtcp_machine_coords(
+        &self,
+        tip_x: f64,
+        tip_y: f64,
+        tip_z: f64,
+        tilt_b_rad: f64,
+        table_c_rad: f64,
+    ) -> (f64, f64, f64) {
         let l = self.config.tool_pivot_offset_z;
         // Tool vector rotation under tilt angle B
         let dx = l * libm::sin(tilt_b_rad) * libm::cos(table_c_rad);
@@ -68,7 +75,8 @@ mod tests {
         assert_eq!(mz, 10.0);
 
         // At 30 deg tilt (pi/6 rad)
-        let (mx_tilt, _my_tilt, mz_tilt) = rtcp.compute_rtcp_machine_coords(50.0, 50.0, 10.0, core::f64::consts::FRAC_PI_6, 0.0);
+        let (mx_tilt, _my_tilt, mz_tilt) =
+            rtcp.compute_rtcp_machine_coords(50.0, 50.0, 10.0, core::f64::consts::FRAC_PI_6, 0.0);
         // dx = 100 * sin(30 deg) = 50.0mm -> mx = 50 + 50 = 100.0mm
         assert!((mx_tilt - 100.0).abs() < 1e-4);
         // dz = 100 * (1 - cos(30 deg)) = 100 * (1 - 0.866025) = ~13.397mm -> mz = 10 + 13.397 = ~23.397mm

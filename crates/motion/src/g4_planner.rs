@@ -13,11 +13,11 @@ pub struct KinematicLimits {
 impl Default for KinematicLimits {
     fn default() -> Self {
         Self {
-            max_velocity: 300.0,       // mm/s
-            max_accel: 5000.0,         // mm/s^2
-            max_jerk: 50000.0,         // mm/s^3
-            max_snap: 500000.0,        // mm/s^4
-            max_crackle: 5000000.0,    // mm/s^5
+            max_velocity: 300.0,    // mm/s
+            max_accel: 5000.0,      // mm/s^2
+            max_jerk: 50000.0,      // mm/s^3
+            max_snap: 500000.0,     // mm/s^4
+            max_crackle: 5000000.0, // mm/s^5
         }
     }
 }
@@ -26,12 +26,12 @@ impl Default for KinematicLimits {
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct TrajectoryPhase {
     pub duration: f64,
-    pub crackle: f64,      // Constant crackle value during this phase (5th derivative)
-    pub snap_start: f64,   // Initial snap (4th derivative)
-    pub jerk_start: f64,   // Initial jerk (3rd derivative)
-    pub accel_start: f64,  // Initial acceleration (2nd derivative)
-    pub vel_start: f64,    // Initial velocity (1st derivative)
-    pub pos_start: f64,    // Initial position
+    pub crackle: f64,    // Constant crackle value during this phase (5th derivative)
+    pub snap_start: f64, // Initial snap (4th derivative)
+    pub jerk_start: f64, // Initial jerk (3rd derivative)
+    pub accel_start: f64, // Initial acceleration (2nd derivative)
+    pub vel_start: f64,  // Initial velocity (1st derivative)
+    pub pos_start: f64,  // Initial position
 }
 
 impl TrajectoryPhase {
@@ -58,11 +58,21 @@ impl TrajectoryPhase {
 
         let snap = self.snap_start + self.crackle * dt;
         let jerk = self.jerk_start + self.snap_start * dt + 0.5 * self.crackle * dt2;
-        let accel = self.accel_start + self.jerk_start * dt + 0.5 * self.snap_start * dt2 + (1.0 / 6.0) * self.crackle * dt3;
-        let vel = self.vel_start + self.accel_start * dt + 0.5 * self.jerk_start * dt2 
-            + (1.0 / 6.0) * self.snap_start * dt3 + (1.0 / 24.0) * self.crackle * dt4;
-        let pos = self.pos_start + self.vel_start * dt + 0.5 * self.accel_start * dt2 
-            + (1.0 / 6.0) * self.jerk_start * dt3 + (1.0 / 24.0) * self.snap_start * dt4 + (1.0 / 120.0) * self.crackle * dt5;
+        let accel = self.accel_start
+            + self.jerk_start * dt
+            + 0.5 * self.snap_start * dt2
+            + (1.0 / 6.0) * self.crackle * dt3;
+        let vel = self.vel_start
+            + self.accel_start * dt
+            + 0.5 * self.jerk_start * dt2
+            + (1.0 / 6.0) * self.snap_start * dt3
+            + (1.0 / 24.0) * self.crackle * dt4;
+        let pos = self.pos_start
+            + self.vel_start * dt
+            + 0.5 * self.accel_start * dt2
+            + (1.0 / 6.0) * self.jerk_start * dt3
+            + (1.0 / 24.0) * self.snap_start * dt4
+            + (1.0 / 120.0) * self.crackle * dt5;
 
         (pos, vel, accel, jerk, snap, self.crackle)
     }
@@ -115,11 +125,11 @@ impl G4Profile {
 
         let crackle_pattern_accel = [
             max_c, 0.0, -max_c, 0.0, -max_c, 0.0, max_c, // 0..6
-            0.0,                                         // 7 (constant accel)
+            0.0,   // 7 (constant accel)
             -max_c, 0.0, max_c, 0.0, max_c, 0.0, -max_c, // 8..14
-            0.0,                                         // 15 (cruise)
+            0.0,    // 15 (cruise)
             -max_c, 0.0, max_c, 0.0, max_c, 0.0, -max_c, // 16..22
-            0.0,                                         // 23 (constant decel)
+            0.0,    // 23 (constant decel)
             max_c, 0.0, -max_c, 0.0, -max_c, 0.0, max_c, // 24..30
         ];
 
@@ -193,7 +203,7 @@ impl G4Profile {
     }
 }
 
-/// A lock-free planner queue for supplying the step generation interrupt 
+/// A lock-free planner queue for supplying the step generation interrupt
 /// with upcoming 31-phase trajectory segments.
 pub struct G4TrajectoryQueue {
     phase_queue: Queue<TrajectoryPhase, 64>,
@@ -252,11 +262,31 @@ mod tests {
             let (p_end, v_end, a_end, j_end, s_end) = profile.phases[i].end_state();
             let next = &profile.phases[i + 1];
 
-            assert!((p_end - next.pos_start).abs() < 1e-6, "Position discontinuity at phase {}", i);
-            assert!((v_end - next.vel_start).abs() < 1e-6, "Velocity discontinuity at phase {}", i);
-            assert!((a_end - next.accel_start).abs() < 1e-6, "Acceleration discontinuity at phase {}", i);
-            assert!((j_end - next.jerk_start).abs() < 1e-6, "Jerk discontinuity at phase {}", i);
-            assert!((s_end - next.snap_start).abs() < 1e-6, "Snap discontinuity at phase {}", i);
+            assert!(
+                (p_end - next.pos_start).abs() < 1e-6,
+                "Position discontinuity at phase {}",
+                i
+            );
+            assert!(
+                (v_end - next.vel_start).abs() < 1e-6,
+                "Velocity discontinuity at phase {}",
+                i
+            );
+            assert!(
+                (a_end - next.accel_start).abs() < 1e-6,
+                "Acceleration discontinuity at phase {}",
+                i
+            );
+            assert!(
+                (j_end - next.jerk_start).abs() < 1e-6,
+                "Jerk discontinuity at phase {}",
+                i
+            );
+            assert!(
+                (s_end - next.snap_start).abs() < 1e-6,
+                "Snap discontinuity at phase {}",
+                i
+            );
         }
     }
 }

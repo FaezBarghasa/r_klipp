@@ -1,7 +1,7 @@
 //! G-Code streaming and buffer handling for no_std environments.
 
-use crate::lexer::{tokenize_line, Token};
-use crate::ast::{parse_tokens, AstNode};
+use crate::ast::{AstNode, parse_tokens};
+use crate::lexer::{Token, tokenize_line};
 use crate::modal::ModalState;
 use heapless::Vec;
 
@@ -38,11 +38,24 @@ mod tests {
         let mut parser = GcodeLineParser::new();
 
         let node1 = parser.parse_line("G28").unwrap().unwrap();
-        assert_eq!(node1, AstNode::Home { x: true, y: true, z: true });
+        assert_eq!(
+            node1,
+            AstNode::Home {
+                x: true,
+                y: true,
+                z: true
+            }
+        );
 
         let node2 = parser.parse_line("G1 X100 Y50 E2 F1200").unwrap().unwrap();
         match node2 {
-            AstNode::LinearMove { x, y, z, e, feedrate } => {
+            AstNode::LinearMove {
+                x,
+                y,
+                z,
+                e,
+                feedrate,
+            } => {
                 assert_eq!(x, Some(100.0));
                 assert_eq!(y, Some(50.0));
                 assert_eq!(z, None);
@@ -53,6 +66,12 @@ mod tests {
         }
 
         let node3 = parser.parse_line("M104 S215").unwrap().unwrap();
-        assert_eq!(node3, AstNode::SetHotendTemp { temp: 215.0, wait: false });
+        assert_eq!(
+            node3,
+            AstNode::SetHotendTemp {
+                temp: 215.0,
+                wait: false
+            }
+        );
     }
 }

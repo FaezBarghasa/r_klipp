@@ -1,4 +1,3 @@
-
 // This would be a complex actor managing all I/O.
 // For now, it's a simple struct.
 

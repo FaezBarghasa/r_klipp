@@ -28,10 +28,7 @@ pub struct BatchArgs {
 
 /// Runs the batch processing logic.
 pub async fn run_batch_processing(args: BatchArgs) -> Result<()> {
-    info!(
-        "Starting batch processing for file: {:?}",
-        args.gcode_file
-    );
+    info!("Starting batch processing for file: {:?}", args.gcode_file);
     info!("Using config file: {:?}", args.config_path);
 
     // Load printer configuration.
@@ -82,4 +79,3 @@ pub async fn run_batch_processing(args: BatchArgs) -> Result<()> {
     info!("Batch processing finished.");
     Ok(())
 }
-

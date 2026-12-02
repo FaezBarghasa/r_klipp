@@ -4,16 +4,17 @@
 //! hardware timer to generate step pulses with precise timing, ensuring smooth and
 //! accurate movement.
 
-use stm32_metapac as pac;
-use stm32_metapac::interrupt;
 use embassy_stm32::interrupt::{Interrupt, InterruptExt};
 use mcu_drivers::stepper::StepperController;
+use stm32_metapac as pac;
+use stm32_metapac::interrupt;
 
 pub const STEPPER_QUEUE_SIZE: usize = 256;
 
 // Statically allocate the stepper controller with 256 segments capacity.
 // PE2 step pin (bit 2), PB8 direction pin (bit 8)
-pub static mut STEPPER_CONTROLLER: StepperController<STEPPER_QUEUE_SIZE> = StepperController::new(1 << 2, 1 << 8);
+pub static mut STEPPER_CONTROLLER: StepperController<STEPPER_QUEUE_SIZE> =
+    StepperController::new(1 << 2, 1 << 8);
 
 // Keep track of the current direction state
 static mut CURRENT_DIR: bool = false;
@@ -52,7 +53,7 @@ pub fn init_stepper_timer() {
         let mut cr1 = pac::TIM2.cr1().read();
         cr1.set_cen(true);
         pac::TIM2.cr1().write_value(cr1);
-        
+
         defmt::info!("TIM2 Stepper timer initialized at 84MHz");
     }
 }
@@ -88,8 +89,8 @@ unsafe fn TIM2() {
         core::ptr::write_volatile(tim2_arr, segment.interval_ticks);
 
         // Generate step pulse: toggle PE2 (bit 2)
-        core::ptr::write_volatile(gpioe_bsrr, 1 << 2);      // Set PE2 high
-        core::ptr::write_volatile(gpioe_bsrr, 1 << 18);     // Set PE2 low (reset)
+        core::ptr::write_volatile(gpioe_bsrr, 1 << 2); // Set PE2 high
+        core::ptr::write_volatile(gpioe_bsrr, 1 << 18); // Set PE2 low (reset)
     }
 }
 

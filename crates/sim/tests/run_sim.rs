@@ -4,9 +4,9 @@
 //! a small set of G-code commands, and producing trace artifacts.
 
 use anyhow::Result;
-use sim::fake_mcu::{McuCommand, McuResponse};
-use sim::harness::{SimHost, TraceDirection, TraceContent};
 use sim::SimMcu;
+use sim::fake_mcu::{McuCommand, McuResponse};
+use sim::harness::{SimHost, TraceContent, TraceDirection};
 use std::path::Path;
 use std::time::Duration;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, WriteHalf};
@@ -24,7 +24,9 @@ async fn simple_host_logic(
     for gcode_cmd_str in gcode_commands {
         let mcu_cmd = match gcode_cmd_str {
             "G28" => McuCommand::Move { steps: 1000 }, // Home
-            "M105" => McuCommand::AdcRead { pin: "temp_sensor".to_string() },
+            "M105" => McuCommand::AdcRead {
+                pin: "temp_sensor".to_string(),
+            },
             "M112" => McuCommand::EmergencyStop,
             _ => continue,
         };
@@ -33,17 +35,18 @@ async fn simple_host_logic(
         writer.write_all(cmd_json.as_bytes()).await?;
         sim_host.record_trace(TraceDirection::HostToMcu, TraceContent::Command(mcu_cmd));
 
-
         let mut response_line = String::new();
         reader.read_line(&mut response_line).await?;
         let mcu_response: McuResponse = serde_json::from_str(response_line.trim())?;
-        sim_host.record_trace(TraceDirection::McuToHost, TraceContent::Response(mcu_response.clone()));
+        sim_host.record_trace(
+            TraceDirection::McuToHost,
+            TraceContent::Response(mcu_response.clone()),
+        );
         info!(?mcu_response, "Host received response");
     }
 
     Ok(())
 }
-
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -56,7 +59,6 @@ async fn main() -> Result<()> {
     // Ensure the socket doesn't exist from a previous run
     let _ = std::fs::remove_file(socket_path);
     let _ = std::fs::create_dir_all("golden_traces");
-
 
     // 1. Start the simulated MCU in the background
     let sim_mcu = SimMcu::new(socket_path);
@@ -88,8 +90,13 @@ async fn main() -> Result<()> {
     let mut host_for_trace = SimHost::new(socket_path);
     let stream = UnixStream::connect(&socket_path).await?;
     let (reader, writer) = tokio::io::split(stream);
-    simple_host_logic(BufReader::new(reader), writer, gcode_file_content.clone(), &mut host_for_trace).await?;
-
+    simple_host_logic(
+        BufReader::new(reader),
+        writer,
+        gcode_file_content.clone(),
+        &mut host_for_trace,
+    )
+    .await?;
 
     // 5. Dump the trace file
     host_for_trace.dump_trace(trace_path)?;
@@ -102,8 +109,14 @@ async fn main() -> Result<()> {
 
     // 6. In CI, you would compare the new trace to the golden trace
     // For this example, we'll just print a success message.
-    info!("Simulation finished successfully. Trace file generated at: {}", trace_path.display());
-    info!("In a CI environment, you would now compare this trace with {}", golden_trace_path.display());
+    info!(
+        "Simulation finished successfully. Trace file generated at: {}",
+        trace_path.display()
+    );
+    info!(
+        "In a CI environment, you would now compare this trace with {}",
+        golden_trace_path.display()
+    );
 
     let _ = std::fs::remove_file(socket_path);
 

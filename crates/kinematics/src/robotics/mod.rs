@@ -1,4 +1,4 @@
 pub mod articulated;
-pub mod scara;
 pub mod delta;
+pub mod scara;
 pub mod tcp;

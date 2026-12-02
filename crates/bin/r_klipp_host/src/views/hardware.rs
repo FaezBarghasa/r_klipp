@@ -1,6 +1,6 @@
-use dioxus::prelude::*;
 use crate::state::*;
 use crate::ui::*;
+use dioxus::prelude::*;
 
 #[derive(Props, Clone, PartialEq)]
 pub struct HardwareProps {
@@ -9,25 +9,110 @@ pub struct HardwareProps {
 
 #[component]
 pub fn HardwareView(props: HardwareProps) -> Element {
-    let mut spools = use_signal(|| vec![
-        SpoolInfo { id: 1, name: "Prusament Galaxy Black".to_string(), material: "PLA".to_string(), color_hex: "#111827".to_string(), remaining_weight_g: 680.0, total_weight_g: 1000.0, temperature_nozzle: 215, temperature_bed: 60 },
-        SpoolInfo { id: 2, name: "Polymaker PolyLite Teal".to_string(), material: "PETG".to_string(), color_hex: "#0d9488".to_string(), remaining_weight_g: 420.0, total_weight_g: 1000.0, temperature_nozzle: 240, temperature_bed: 80 },
-        SpoolInfo { id: 3, name: "eSUN Fire Red".to_string(), material: "ABS+".to_string(), color_hex: "#dc2626".to_string(), remaining_weight_g: 910.0, total_weight_g: 1000.0, temperature_nozzle: 255, temperature_bed: 100 },
-    ]);
+    let mut spools = use_signal(|| {
+        vec![
+            SpoolInfo {
+                id: 1,
+                name: "Prusament Galaxy Black".to_string(),
+                material: "PLA".to_string(),
+                color_hex: "#111827".to_string(),
+                remaining_weight_g: 680.0,
+                total_weight_g: 1000.0,
+                temperature_nozzle: 215,
+                temperature_bed: 60,
+            },
+            SpoolInfo {
+                id: 2,
+                name: "Polymaker PolyLite Teal".to_string(),
+                material: "PETG".to_string(),
+                color_hex: "#0d9488".to_string(),
+                remaining_weight_g: 420.0,
+                total_weight_g: 1000.0,
+                temperature_nozzle: 240,
+                temperature_bed: 80,
+            },
+            SpoolInfo {
+                id: 3,
+                name: "eSUN Fire Red".to_string(),
+                material: "ABS+".to_string(),
+                color_hex: "#dc2626".to_string(),
+                remaining_weight_g: 910.0,
+                total_weight_g: 1000.0,
+                temperature_nozzle: 255,
+                temperature_bed: 100,
+            },
+        ]
+    });
 
-    let mut mmu_gates = use_signal(|| vec![
-        MmuGate { gate_id: 1, filament_name: "Prusament Galaxy Black".to_string(), color_hex: "#111827".to_string(), is_loaded: true, status: "In Toolhead".to_string() },
-        MmuGate { gate_id: 2, filament_name: "Polymaker Teal".to_string(), color_hex: "#0d9488".to_string(), is_loaded: false, status: "Pre-loaded".to_string() },
-        MmuGate { gate_id: 3, filament_name: "eSUN Red".to_string(), color_hex: "#dc2626".to_string(), is_loaded: false, status: "Pre-loaded".to_string() },
-        MmuGate { gate_id: 4, filament_name: "Empty Gate".to_string(), color_hex: "#64748b".to_string(), is_loaded: false, status: "Empty".to_string() },
-    ]);
+    let mut mmu_gates = use_signal(|| {
+        vec![
+            MmuGate {
+                gate_id: 1,
+                filament_name: "Prusament Galaxy Black".to_string(),
+                color_hex: "#111827".to_string(),
+                is_loaded: true,
+                status: "In Toolhead".to_string(),
+            },
+            MmuGate {
+                gate_id: 2,
+                filament_name: "Polymaker Teal".to_string(),
+                color_hex: "#0d9488".to_string(),
+                is_loaded: false,
+                status: "Pre-loaded".to_string(),
+            },
+            MmuGate {
+                gate_id: 3,
+                filament_name: "eSUN Red".to_string(),
+                color_hex: "#dc2626".to_string(),
+                is_loaded: false,
+                status: "Pre-loaded".to_string(),
+            },
+            MmuGate {
+                gate_id: 4,
+                filament_name: "Empty Gate".to_string(),
+                color_hex: "#64748b".to_string(),
+                is_loaded: false,
+                status: "Empty".to_string(),
+            },
+        ]
+    });
 
-    let afc_lanes = use_signal(|| vec![
-        AfcLane { lane_id: 1, spool_name: "Spool #1 (Black)".to_string(), material: "PLA".to_string(), color_hex: "#111827".to_string(), status: "Hub Active".to_string(), buffer_length_mm: 120.0 },
-        AfcLane { lane_id: 2, spool_name: "Spool #2 (Teal)".to_string(), material: "PETG".to_string(), color_hex: "#0d9488".to_string(), status: "Ready".to_string(), buffer_length_mm: 140.0 },
-        AfcLane { lane_id: 3, spool_name: "Spool #3 (Red)".to_string(), material: "ABS+".to_string(), color_hex: "#dc2626".to_string(), status: "Ready".to_string(), buffer_length_mm: 135.0 },
-        AfcLane { lane_id: 4, spool_name: "Spool #4 (White)".to_string(), material: "PLA".to_string(), color_hex: "#f8fafc".to_string(), status: "Empty".to_string(), buffer_length_mm: 0.0 },
-    ]);
+    let afc_lanes = use_signal(|| {
+        vec![
+            AfcLane {
+                lane_id: 1,
+                spool_name: "Spool #1 (Black)".to_string(),
+                material: "PLA".to_string(),
+                color_hex: "#111827".to_string(),
+                status: "Hub Active".to_string(),
+                buffer_length_mm: 120.0,
+            },
+            AfcLane {
+                lane_id: 2,
+                spool_name: "Spool #2 (Teal)".to_string(),
+                material: "PETG".to_string(),
+                color_hex: "#0d9488".to_string(),
+                status: "Ready".to_string(),
+                buffer_length_mm: 140.0,
+            },
+            AfcLane {
+                lane_id: 3,
+                spool_name: "Spool #3 (Red)".to_string(),
+                material: "ABS+".to_string(),
+                color_hex: "#dc2626".to_string(),
+                status: "Ready".to_string(),
+                buffer_length_mm: 135.0,
+            },
+            AfcLane {
+                lane_id: 4,
+                spool_name: "Spool #4 (White)".to_string(),
+                material: "PLA".to_string(),
+                color_hex: "#f8fafc".to_string(),
+                status: "Empty".to_string(),
+                buffer_length_mm: 0.0,
+            },
+        ]
+    });
 
     rsx! {
         div {

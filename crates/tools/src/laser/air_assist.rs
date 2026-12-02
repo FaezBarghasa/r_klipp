@@ -1,4 +1,3 @@
-
 pub struct AirAssist {
     // Placeholder for air assist data
 }

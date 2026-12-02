@@ -1,9 +1,9 @@
 #![no_std]
 
 pub mod probe_interlock;
-pub use probe_interlock::{ProbeSupervisor, ProbeState, EnclosureInterlock};
+pub use probe_interlock::{EnclosureInterlock, ProbeState, ProbeSupervisor};
 
-use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU8, Ordering};
+use core::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, Ordering};
 
 pub const ABSOLUTE_MAX_TEMPERATURE: f32 = 320.0;
 
@@ -52,12 +52,14 @@ impl IndependentWatchdog {
     }
 
     pub fn arm(&self, current_tick_ms: u32) {
-        self.last_feed_tick.store(current_tick_ms, Ordering::Release);
+        self.last_feed_tick
+            .store(current_tick_ms, Ordering::Release);
         self.armed.store(true, Ordering::Release);
     }
 
     pub fn feed(&self, current_tick_ms: u32) {
-        self.last_feed_tick.store(current_tick_ms, Ordering::Release);
+        self.last_feed_tick
+            .store(current_tick_ms, Ordering::Release);
     }
 
     pub fn check(&self, current_tick_ms: u32) -> Result<(), EStopReason> {
@@ -98,7 +100,8 @@ impl EStopState {
 
     pub fn clear(&self) {
         self.is_active.store(false, Ordering::Release);
-        self.reason.store(EStopReason::None as u8, Ordering::Release);
+        self.reason
+            .store(EStopReason::None as u8, Ordering::Release);
     }
 
     pub fn is_active(&self) -> bool {
@@ -143,7 +146,11 @@ pub struct RunawayWatchdog {
 }
 
 impl RunawayWatchdog {
-    pub fn new(config: RunawayWatchdogConfig, initial_temp: f32, initial_timestamp_ms: u32) -> Self {
+    pub fn new(
+        config: RunawayWatchdogConfig,
+        initial_temp: f32,
+        initial_timestamp_ms: u32,
+    ) -> Self {
         Self {
             config,
             last_temp: initial_temp,
@@ -151,12 +158,19 @@ impl RunawayWatchdog {
         }
     }
 
-    pub fn check_temperature(&mut self, current_temp: f32, current_timestamp_ms: u32, heater_active: bool) -> bool {
+    pub fn check_temperature(
+        &mut self,
+        current_temp: f32,
+        current_timestamp_ms: u32,
+        heater_active: bool,
+    ) -> bool {
         if is_e_stop_active() {
             return true;
         }
 
-        if current_temp < self.config.min_temp_threshold || current_temp > self.config.max_temp_threshold {
+        if current_temp < self.config.min_temp_threshold
+            || current_temp > self.config.max_temp_threshold
+        {
             trigger_e_stop(EStopReason::TemperatureOutOfBounds);
             return true;
         }

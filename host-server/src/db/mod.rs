@@ -2,8 +2,8 @@ pub mod models;
 
 use anyhow::Result;
 use surrealdb::{
-    engine::local::{Db, SurrealKv},
     Surreal,
+    engine::local::{Db, SurrealKv},
 };
 use thiserror::Error;
 
@@ -39,9 +39,7 @@ impl Database {
             .await?;
 
         // GCodeFile table
-        self.db
-            .query("DEFINE TABLE gcode_file SCHEMALESS;")
-            .await?;
+        self.db.query("DEFINE TABLE gcode_file SCHEMALESS;").await?;
 
         // PrintHistory table
         self.db
@@ -52,11 +50,7 @@ impl Database {
     }
 
     pub async fn save_gcode_metadata(&self, meta: GCodeFile) -> Result<(), HostError> {
-        let _created: Option<GCodeFile> = self
-            .db
-            .create("gcode_file")
-            .content(meta)
-            .await?;
+        let _created: Option<GCodeFile> = self.db.create("gcode_file").content(meta).await?;
         Ok(())
     }
 
@@ -68,35 +62,29 @@ impl Database {
     pub async fn get_print_history(&self, limit: u32) -> Result<Vec<PrintHistory>, HostError> {
         let history: Vec<PrintHistory> = self
             .db
-            .query(format!("SELECT * FROM print_history ORDER BY start_time DESC LIMIT {};", limit))
+            .query(format!(
+                "SELECT * FROM print_history ORDER BY start_time DESC LIMIT {};",
+                limit
+            ))
             .await?
             .take(0)?;
         Ok(history)
     }
 
     pub async fn save_print_history(&self, history: PrintHistory) -> Result<(), HostError> {
-        let _created: Option<PrintHistory> = self
-            .db
-            .create("print_history")
-            .content(history)
-            .await?;
+        let _created: Option<PrintHistory> =
+            self.db.create("print_history").content(history).await?;
         Ok(())
     }
 
     pub async fn save_machine_config(&self, config: MachineConfig) -> Result<(), HostError> {
-        let _created: Option<MachineConfig> = self
-            .db
-            .create("machine_config")
-            .content(config)
-            .await?;
+        let _created: Option<MachineConfig> =
+            self.db.create("machine_config").content(config).await?;
         Ok(())
     }
 
     pub async fn get_machine_config(&self, name: &str) -> Result<Option<MachineConfig>, HostError> {
-        let config: Option<MachineConfig> = self
-            .db
-            .select(("machine_config", name))
-            .await?;
+        let config: Option<MachineConfig> = self.db.select(("machine_config", name)).await?;
         Ok(config)
     }
 }

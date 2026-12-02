@@ -1,5 +1,5 @@
-use hal::uart::Uart;
 use crossbeam_channel::{Receiver, Sender};
+use hal::uart::Uart;
 
 #[derive(Clone)]
 pub struct VirtualUart {

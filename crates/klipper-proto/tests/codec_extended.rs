@@ -8,7 +8,10 @@ fn test_step_packet_crc_corruption_detected() {
 
     // Corrupt packet timestamp
     pkt.timestamp_us ^= 0x01;
-    assert!(!pkt.validate(), "Corrupted packet should fail CRC validation");
+    assert!(
+        !pkt.validate(),
+        "Corrupted packet should fail CRC validation"
+    );
 }
 
 #[test]
@@ -18,7 +21,10 @@ fn test_step_packet_direction_change() {
 
     assert!(forward_pkt.validate());
     assert!(reverse_pkt.validate());
-    assert_ne!(forward_pkt.crc16, reverse_pkt.crc16, "Different directions must have different CRCs");
+    assert_ne!(
+        forward_pkt.crc16, reverse_pkt.crc16,
+        "Different directions must have different CRCs"
+    );
 }
 
 #[test]
@@ -29,15 +35,24 @@ fn test_step_encoder_overflow_returns_err() {
     while encoder.encode(1000 + count * 10, 0, 0).is_ok() {
         count += 1;
     }
-    assert!(count >= 1000, "Should enqueue at least 1000 items before filling, got {}", count);
+    assert!(
+        count >= 1000,
+        "Should enqueue at least 1000 items before filling, got {}",
+        count
+    );
 
     // Subsequent packet must fail with Err(())
-    assert!(encoder.encode(20_000, 0, 0).is_err(), "Must return Err on full queue");
+    assert!(
+        encoder.encode(20_000, 0, 0).is_err(),
+        "Must return Err on full queue"
+    );
 
     // Dequeue one packet, then enqueueing should succeed again
     assert!(encoder.try_dequeue().is_some());
-    assert!(encoder.encode(20_001, 0, 0).is_ok(), "Enqueue should succeed after dequeue");
-
+    assert!(
+        encoder.encode(20_001, 0, 0).is_ok(),
+        "Enqueue should succeed after dequeue"
+    );
 }
 
 #[test]
@@ -53,7 +68,10 @@ fn test_step_encoder_interval_wrapping() {
     let p2 = encoder.try_dequeue().unwrap();
 
     // (0x0000_0100 wrapping_sub 0xFFFF_FF00) as u16 = 0x200 (512)
-    assert_eq!(p2.interval_us, 512, "Wrapped timestamp interval should be calculated correctly");
+    assert_eq!(
+        p2.interval_us, 512,
+        "Wrapped timestamp interval should be calculated correctly"
+    );
 }
 
 #[test]

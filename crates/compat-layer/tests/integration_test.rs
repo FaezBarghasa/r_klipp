@@ -3,7 +3,8 @@ use std::fs;
 use std::path::Path;
 
 fn load_config(file_name: &str) -> String {
-    let manifest_dir = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_else(|_| "crates/compat-layer".to_string());
+    let manifest_dir =
+        std::env::var("CARGO_MANIFEST_DIR").unwrap_or_else(|_| "crates/compat-layer".to_string());
     let path = Path::new(&manifest_dir).join("tests").join(file_name);
     fs::read_to_string(path).expect("Failed to read test config file")
 }
@@ -37,7 +38,11 @@ fn test_migrate_ender3_cartesian() {
 
     // Check for unsupported sections
     assert!(report.unsupported_sections.contains(&"mcu".to_string()));
-    assert!(report.unsupported_sections.contains(&"virtual_sdcard".to_string()));
+    assert!(
+        report
+            .unsupported_sections
+            .contains(&"virtual_sdcard".to_string())
+    );
     assert!(config.other_sections.contains_key("mcu"));
 }
 
@@ -71,8 +76,5 @@ fn test_migrate_skipr() {
     // Check that a section like [fan] is correctly identified as unsupported
     assert!(report.unsupported_sections.contains(&"fan".to_string()));
     assert!(config.other_sections.contains_key("fan"));
-    assert_eq!(
-        config.other_sections["fan"]["pin"],
-        "PB15"
-    );
+    assert_eq!(config.other_sections["fan"]["pin"], "PB15");
 }

@@ -63,13 +63,21 @@ impl AutoTuner for UpRelayAutotuner {
 
         if self.state == TunerState::Running {
             let (upper_bound, lower_bound) = match self.mode {
-                TuneMode::Heating => (self.setpoint + self.hysteresis, self.setpoint - self.hysteresis),
-                TuneMode::Cooling => (self.setpoint + self.hysteresis, self.setpoint - self.hysteresis),
+                TuneMode::Heating => (
+                    self.setpoint + self.hysteresis,
+                    self.setpoint - self.hysteresis,
+                ),
+                TuneMode::Cooling => (
+                    self.setpoint + self.hysteresis,
+                    self.setpoint - self.hysteresis,
+                ),
             };
 
             if measurement > upper_bound {
                 self.output_state = false;
-                if self.peak_count == 0 || self.peaks[(self.peak_count - 1) as usize] < self.setpoint {
+                if self.peak_count == 0
+                    || self.peaks[(self.peak_count - 1) as usize] < self.setpoint
+                {
                     if (self.peak_count as usize) < self.peaks.len() {
                         self.peaks[self.peak_count as usize] = measurement;
                         self.peak_times[self.peak_count as usize] = time;
@@ -79,7 +87,9 @@ impl AutoTuner for UpRelayAutotuner {
                 }
             } else if measurement < lower_bound {
                 self.output_state = true;
-                if self.peak_count == 0 || self.peaks[(self.peak_count - 1) as usize] > self.setpoint {
+                if self.peak_count == 0
+                    || self.peaks[(self.peak_count - 1) as usize] > self.setpoint
+                {
                     if (self.peak_count as usize) < self.peaks.len() {
                         self.peaks[self.peak_count as usize] = measurement;
                         self.peak_times[self.peak_count as usize] = time;

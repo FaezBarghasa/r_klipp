@@ -3,7 +3,7 @@
 
 use embassy_executor::Spawner;
 use embassy_time::{Duration, Timer};
-use r_klipp_api::{HostToMcu, McuToHost, LinkHealth};
+use r_klipp_api::{HostToMcu, LinkHealth, McuToHost};
 pub trait SerialLink {
     async fn send(&mut self, data: &[u8]);
     async fn recv(&mut self, buf: &mut [u8]) -> usize;
@@ -33,7 +33,9 @@ async fn link_monitor(mut serial: MockSerialLink) {
 
     loop {
         let mut buf = [0u8; 128];
-        if let Ok(len) = embassy_time::with_timeout(Duration::from_millis(1), serial.recv(&mut buf)).await {
+        if let Ok(len) =
+            embassy_time::with_timeout(Duration::from_millis(1), serial.recv(&mut buf)).await
+        {
             if len > 0 {
                 if let Ok(msg) = postcard::from_bytes::<HostToMcu>(&buf[..len]) {
                     if let r_klipp_api::HostCommand::SyncClock { host_timestamp_us } = msg.command {
@@ -47,11 +49,11 @@ async fn link_monitor(mut serial: MockSerialLink) {
         let link_health = LinkHealth {
             rtt_us,
             buffer_fill_percent: 50, // Mock value
-            dropped_packets: 0, // Mock value
+            dropped_packets: 0,      // Mock value
         };
 
         let telemetry = McuToHost::new(r_klipp_api::McuPayload::Telemetry {
-            pos: [0.0; 6], // Mock
+            pos: [0.0; 6],   // Mock
             temps: [0.0; 4], // Mock
             link_health,
         });

@@ -39,18 +39,24 @@ impl Default for PowerManager {
 impl PowerManager {
     pub fn new() -> Self {
         let mut devices = HashMap::new();
-        devices.insert("printer".to_string(), PowerDevice {
-            device: "printer".to_string(),
-            status: "on".to_string(),
-            locked_while_printing: true,
-            device_type: DeviceType::Gpio,
-        });
-        devices.insert("led_strip".to_string(), PowerDevice {
-            device: "led_strip".to_string(),
-            status: "on".to_string(),
-            locked_while_printing: false,
-            device_type: DeviceType::Tasmota,
-        });
+        devices.insert(
+            "printer".to_string(),
+            PowerDevice {
+                device: "printer".to_string(),
+                status: "on".to_string(),
+                locked_while_printing: true,
+                device_type: DeviceType::Gpio,
+            },
+        );
+        devices.insert(
+            "led_strip".to_string(),
+            PowerDevice {
+                device: "led_strip".to_string(),
+                status: "on".to_string(),
+                locked_while_printing: false,
+                device_type: DeviceType::Tasmota,
+            },
+        );
 
         Self {
             devices: Arc::new(RwLock::new(devices)),
@@ -134,6 +140,10 @@ mod tests {
         // Toggle when printing -> should be blocked by safety lock
         let err = pm.toggle_device("printer", true).await;
         assert!(err.is_err());
-        assert!(err.unwrap_err().to_string().contains("locked while printing"));
+        assert!(
+            err.unwrap_err()
+                .to_string()
+                .contains("locked while printing")
+        );
     }
 }

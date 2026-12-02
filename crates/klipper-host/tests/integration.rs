@@ -5,7 +5,7 @@
 //! verify end-to-end functionality.
 
 use klipper_host::api;
-use klipper_host::gcode::{parse_gcode, GCode};
+use klipper_host::gcode::{GCode, parse_gcode};
 use klipper_host::state::PrinterState;
 use parking_lot::Mutex;
 use std::sync::Arc;
@@ -42,7 +42,10 @@ fn spawn_test_server() -> (String, api::AppState) {
         let rt = actix_rt::System::new();
         rt.block_on(async {
             let api_server = api::start_api_server(0, server_state).unwrap(); // Port 0 for random port
-            let socket_server = klipper_host::virtual_printer::start_virtual_printer(&sp, thread_app_state.gcode_sender);
+            let socket_server = klipper_host::virtual_printer::start_virtual_printer(
+                &sp,
+                thread_app_state.gcode_sender,
+            );
 
             tokio::select! {
                 _ = api_server => {},
@@ -92,4 +95,3 @@ async fn test_api_status_endpoint() {
     // Clean up the socket file.
     let _ = std::fs::remove_file(_socket_path);
 }
-

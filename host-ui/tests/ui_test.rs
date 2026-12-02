@@ -27,21 +27,25 @@ fn test_slint_ui_full_lifecycle() {
 
     // 4. Test Console Log Output Model
     let initial_console: Vec<ConsoleLine> = vec![
-        ConsoleLine { text: "Init r_klipp".into(), is_input: false },
-        ConsoleLine { text: "MKS SKIPR connected".into(), is_input: false },
+        ConsoleLine {
+            text: "Init r_klipp".into(),
+            is_input: false,
+        },
+        ConsoleLine {
+            text: "MKS SKIPR connected".into(),
+            is_input: false,
+        },
     ];
     window.set_console_lines(Rc::new(slint::VecModel::from(initial_console)).into());
     assert_eq!(window.get_console_lines().row_count(), 2);
 
     // 5. Test G-Code File List Model
-    let files: Vec<GCodeFileInfo> = vec![
-        GCodeFileInfo {
-            name: "speed_test.gcode".into(),
-            size: "3.2 MB".into(),
-            is_dir: false,
-            thumbnail: Default::default(),
-        },
-    ];
+    let files: Vec<GCodeFileInfo> = vec![GCodeFileInfo {
+        name: "speed_test.gcode".into(),
+        size: "3.2 MB".into(),
+        is_dir: false,
+        thumbnail: Default::default(),
+    }];
     window.set_gcode_files(Rc::new(slint::VecModel::from(files)).into());
     assert_eq!(window.get_gcode_files().row_count(), 1);
 

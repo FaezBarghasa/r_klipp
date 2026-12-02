@@ -1,9 +1,9 @@
 //! Stress tests for the motion planner and input shaper.
 
-use motion::trapezoidal::{TrapezoidalConstraints, TrapezoidalProfile};
+use motion::g4_planner::{G4Profile, KinematicLimits};
 use motion::lookahead::LookaheadQueue;
 use motion::shaper::{InputShaper, ZVConfig};
-use motion::g4_planner::{G4Profile, KinematicLimits};
+use motion::trapezoidal::{TrapezoidalConstraints, TrapezoidalProfile};
 
 #[test]
 fn test_trapezoidal_stress_many_moves() {

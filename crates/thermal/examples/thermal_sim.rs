@@ -49,9 +49,8 @@ fn main() {
         10.0, // Kp
         0.1,  // Ki
         5.0,  // Kd
-        setpoint,
-        0.0,  // Min output
-        1.0,  // Max output (0% to 100%)
+        setpoint, 0.0, // Min output
+        1.0, // Max output (0% to 100%)
     );
 
     let safety_limits = SafetyLimits {

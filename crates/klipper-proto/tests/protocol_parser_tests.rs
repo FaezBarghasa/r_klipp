@@ -1,7 +1,7 @@
 //! Parser tests for binary framed protocol.
 
-use klipper_proto::parser::{FrameParser, ProtoError, SYNC_BYTE};
 use klipper_proto::crc::crc16_ccitt;
+use klipper_proto::parser::{FrameParser, ProtoError, SYNC_BYTE};
 
 fn build_test_frame(seq: u8, command_id: u8, payload: &[u8]) -> Vec<u8> {
     let msg_len = 1 /* seq */ + 1 /* cmd_id */ + payload.len() + 2 /* crc */;

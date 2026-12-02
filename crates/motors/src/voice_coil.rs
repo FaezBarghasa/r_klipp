@@ -1,4 +1,4 @@
-use crate::traits::{MotorAxis, AnalogVoltageControl, MotorError};
+use crate::traits::{AnalogVoltageControl, MotorAxis, MotorError};
 
 pub struct VoiceCoil<DAC>
 where

@@ -1,5 +1,5 @@
-use hal::can::{Can, Frame};
 use crossbeam_channel::{Receiver, Sender};
+use hal::can::{Can, Frame};
 
 #[derive(Clone)]
 pub struct VirtualCan {
@@ -25,4 +25,3 @@ impl Can for VirtualCan {
         Ok(self.rx.recv().unwrap())
     }
 }
-

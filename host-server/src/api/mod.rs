@@ -2,25 +2,24 @@
 
 use actix_cors::Cors;
 use actix_multipart::Multipart;
-use actix_web::{web, App, HttpRequest, HttpResponse, HttpServer};
+use actix_web::{App, HttpRequest, HttpResponse, HttpServer, web};
 use actix_ws::Message;
 use anyhow::Result;
 use futures_util::{StreamExt, TryStreamExt};
 use log::info;
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::{sync::Arc, time::Duration};
-use tokio::sync::{broadcast, mpsc, RwLock};
+use tokio::sync::{RwLock, broadcast, mpsc};
 
 use crate::bridge::HostToMcu;
 use crate::components::{
     DataStore, FileManager, JobQueue, MachineManager, PowerManager, SpoolmanClient, UpdateManager,
 };
-use crate::db::models::{GCodeFile, GCodeMetadata};
 use crate::db::Database;
+use crate::db::models::{GCodeFile, GCodeMetadata};
 
 pub mod typed_query;
-
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ToolheadState {
@@ -343,10 +342,7 @@ pub async fn get_files_roots() -> HttpResponse {
 }
 
 /// POST /server/files/upload -> Multipart G-Code file upload
-pub async fn upload_file(
-    mut payload: Multipart,
-    state: web::Data<AppState>,
-) -> HttpResponse {
+pub async fn upload_file(mut payload: Multipart, state: web::Data<AppState>) -> HttpResponse {
     let mut filename = String::new();
     let mut file_data = Vec::new();
 
@@ -367,23 +363,30 @@ pub async fn upload_file(
         filename = format!("upload_{}.gcode", uuid::Uuid::new_v4());
     }
 
-    if let Err(e) = state.file_manager.write_file("gcodes", &filename, &file_data).await {
+    if let Err(e) = state
+        .file_manager
+        .write_file("gcodes", &filename, &file_data)
+        .await
+    {
         return HttpResponse::InternalServerError().json(json!({ "error": e.to_string() }));
     }
 
     if let Ok(meta) = state.file_manager.get_gcode_metadata(&filename).await {
-        let _ = state.db.save_gcode_metadata(GCodeFile {
-            id: None,
-            path: filename.clone(),
-            size: file_data.len() as u64,
-            upload_date: chrono::Utc::now(),
-            metadata: GCodeMetadata {
-                estimated_time: meta.estimated_time.map(|t| t as u32),
-                layer_height: meta.layer_height.map(|l| l as f32),
-                filament_length: meta.filament_total.map(|f| f as f32),
-                thumbnails: vec![],
-            },
-        }).await;
+        let _ = state
+            .db
+            .save_gcode_metadata(GCodeFile {
+                id: None,
+                path: filename.clone(),
+                size: file_data.len() as u64,
+                upload_date: chrono::Utc::now(),
+                metadata: GCodeMetadata {
+                    estimated_time: meta.estimated_time.map(|t| t as u32),
+                    layer_height: meta.layer_height.map(|l| l as f32),
+                    filament_length: meta.filament_total.map(|f| f as f32),
+                    thumbnails: vec![],
+                },
+            })
+            .await;
 
         HttpResponse::Ok().json(json!({ "result": { "item": meta } }))
     } else {
@@ -415,10 +418,7 @@ pub struct JsonRpcRequest {
     pub id: Option<serde_json::Value>,
 }
 
-pub async fn handle_jsonrpc_request(
-    req: JsonRpcRequest,
-    state: &AppState,
-) -> serde_json::Value {
+pub async fn handle_jsonrpc_request(req: JsonRpcRequest, state: &AppState) -> serde_json::Value {
     let method = &req.method;
     let req_id = req.id.clone().unwrap_or(serde_json::Value::Null);
 
@@ -585,7 +585,11 @@ pub async fn handle_jsonrpc_request(
                 .and_then(|d| d.as_str())
                 .unwrap_or("");
             let ms = state.machine_state.read().await;
-            match state.power_mgr.set_device_state(dev_name, "on", ms.is_printing).await {
+            match state
+                .power_mgr
+                .set_device_state(dev_name, "on", ms.is_printing)
+                .await
+            {
                 Ok(dev) => json!({ dev.device: dev.status }),
                 Err(e) => {
                     return json!({
@@ -604,7 +608,11 @@ pub async fn handle_jsonrpc_request(
                 .and_then(|d| d.as_str())
                 .unwrap_or("");
             let ms = state.machine_state.read().await;
-            match state.power_mgr.set_device_state(dev_name, "off", ms.is_printing).await {
+            match state
+                .power_mgr
+                .set_device_state(dev_name, "off", ms.is_printing)
+                .await
+            {
                 Ok(dev) => json!({ dev.device: dev.status }),
                 Err(e) => {
                     return json!({
@@ -764,18 +772,27 @@ pub async fn run_api_server(
             // Printer endpoints
             .route("/printer/info", web::get().to(get_printer_info))
             .route("/printer/objects/list", web::get().to(list_printer_objects))
-            .route("/printer/objects/query", web::get().to(query_printer_objects))
+            .route(
+                "/printer/objects/query",
+                web::get().to(query_printer_objects),
+            )
             .route("/printer/gcode/script", web::post().to(post_gcode_script))
             .route("/printer/emergency_stop", web::post().to(emergency_stop))
             .route("/printer/restart", web::post().to(printer_restart))
-            .route("/printer/firmware_restart", web::post().to(firmware_restart))
+            .route(
+                "/printer/firmware_restart",
+                web::post().to(firmware_restart),
+            )
             // Server endpoints
             .route("/server/info", web::get().to(get_server_info))
             .route("/server/files/list", web::get().to(get_server_files_list))
             .route("/server/files/roots", web::get().to(get_files_roots))
             .route("/server/files/metadata", web::get().to(get_file_metadata))
             .route("/server/files/upload", web::post().to(upload_file))
-            .route("/server/files/{root}/{filename:.*}", web::delete().to(delete_file))
+            .route(
+                "/server/files/{root}/{filename:.*}",
+                web::delete().to(delete_file),
+            )
             .route("/server/jsonrpc", web::post().to(post_jsonrpc))
     })
     .bind("0.0.0.0:7125")?

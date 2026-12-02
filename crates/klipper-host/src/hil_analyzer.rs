@@ -43,7 +43,7 @@ impl InputShaperCalibrator {
         let denominator = (1.0 - damping_ratio * damping_ratio).sqrt();
         let exponent = -(damping_ratio * pi) / denominator;
         let d = exponent.exp();
-        
+
         let k_d = 1.0 / (1.0 + d);
         let delta_t_shaper = 1.0 / (2.0 * resonance_frequency_hz);
 

@@ -1,4 +1,3 @@
-
 #[derive(Clone, Copy)]
 pub struct MachineState {
     pub x: f32,

@@ -5,8 +5,8 @@
 use defmt_rtt as _;
 use embassy_executor::Spawner;
 use embassy_stm32::{
-    gpio::{Level, Output, Speed},
     Config,
+    gpio::{Level, Output, Speed},
 };
 use panic_probe as _;
 

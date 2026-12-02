@@ -27,12 +27,22 @@ pub fn VBtn(props: BtnProps) -> Element {
     };
 
     let variant_cls = match props.variant.as_str() {
-        "secondary" => "bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 active:bg-slate-900",
-        "danger" => "bg-rose-600 hover:bg-rose-500 text-white shadow-rose-900/20 shadow-lg active:bg-rose-700",
-        "success" => "bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-900/20 shadow-lg active:bg-emerald-700",
-        "warning" => "bg-amber-600 hover:bg-amber-500 text-white shadow-amber-900/20 shadow-lg active:bg-amber-700",
+        "secondary" => {
+            "bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 active:bg-slate-900"
+        }
+        "danger" => {
+            "bg-rose-600 hover:bg-rose-500 text-white shadow-rose-900/20 shadow-lg active:bg-rose-700"
+        }
+        "success" => {
+            "bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-900/20 shadow-lg active:bg-emerald-700"
+        }
+        "warning" => {
+            "bg-amber-600 hover:bg-amber-500 text-white shadow-amber-900/20 shadow-lg active:bg-amber-700"
+        }
         "ghost" => "bg-transparent hover:bg-slate-800 text-slate-300 active:bg-slate-900",
-        _ => "bg-blue-600 hover:bg-blue-500 text-white shadow-blue-900/20 shadow-lg active:bg-blue-700",
+        _ => {
+            "bg-blue-600 hover:bg-blue-500 text-white shadow-blue-900/20 shadow-lg active:bg-blue-700"
+        }
     };
 
     let disabled_cls = if props.disabled {

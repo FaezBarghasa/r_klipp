@@ -3,7 +3,7 @@ use clap::Parser;
 use log::{error, info};
 use std::sync::Arc;
 use std::thread;
-use tokio::sync::{broadcast, mpsc, RwLock};
+use tokio::sync::{RwLock, broadcast, mpsc};
 
 mod api;
 mod bridge;
@@ -44,7 +44,10 @@ struct CliArgs {
 fn main() -> Result<()> {
     env_logger::init();
     let args = CliArgs::parse();
-    info!("Starting r_klipp host-server on {}:{}...", args.host, args.port);
+    info!(
+        "Starting r_klipp host-server on {}:{}...",
+        args.host, args.port
+    );
 
     // Create a new Tokio runtime for background tasks (SerialBridge, channels)
     let rt = tokio::runtime::Builder::new_multi_thread()

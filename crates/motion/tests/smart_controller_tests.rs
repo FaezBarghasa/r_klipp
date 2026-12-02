@@ -1,6 +1,6 @@
 #![cfg(test)]
 
-use motion::smart_controller::{SmartController, ControlMode};
+use motion::smart_controller::{ControlMode, SmartController};
 use motion::tuner_trait::TuningDomain;
 
 #[test]

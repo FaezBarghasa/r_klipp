@@ -1,7 +1,7 @@
 //! Look-Ahead Queue with Junction Deviation cornering optimization.
 
-use heapless::Vec;
 use crate::trapezoidal::{TrapezoidalConstraints, TrapezoidalProfile};
+use heapless::Vec;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MoveBlock {
@@ -72,7 +72,13 @@ impl<const N: usize> LookaheadQueue<N> {
     }
 
     /// Adds a new move to the lookahead buffer and recomputes optimal junction velocities.
-    pub fn push_move(&mut self, start: [f64; 3], end: [f64; 3], v_req: f64, a_max: f64) -> Result<(), ()> {
+    pub fn push_move(
+        &mut self,
+        start: [f64; 3],
+        end: [f64; 3],
+        v_req: f64,
+        a_max: f64,
+    ) -> Result<(), ()> {
         let block = MoveBlock::new(start, end, v_req, a_max);
         if block.distance < 1e-9 {
             return Ok(()); // Ignore zero-length moves
@@ -105,7 +111,11 @@ impl<const N: usize> LookaheadQueue<N> {
     }
 
     /// Calculates junction velocity between block `prev` and block `next`.
-    fn compute_junction_velocity(prev: &MoveBlock, next: &MoveBlock, junction_deviation: f64) -> f64 {
+    fn compute_junction_velocity(
+        prev: &MoveBlock,
+        next: &MoveBlock,
+        junction_deviation: f64,
+    ) -> f64 {
         let u1 = prev.unit_vector();
         let u2 = next.unit_vector();
 
@@ -139,7 +149,11 @@ impl<const N: usize> LookaheadQueue<N> {
 
         // Compute junction speed limits
         for i in 0..n - 1 {
-            let v_j = Self::compute_junction_velocity(&self.blocks[i], &self.blocks[i + 1], self.junction_deviation);
+            let v_j = Self::compute_junction_velocity(
+                &self.blocks[i],
+                &self.blocks[i + 1],
+                self.junction_deviation,
+            );
             self.blocks[i].v_exit = v_j;
             self.blocks[i + 1].v_entry = v_j;
         }
@@ -149,7 +163,8 @@ impl<const N: usize> LookaheadQueue<N> {
 
         // Backward pass: ensure each block can decelerate in time for exit velocity
         for i in (0..n).rev() {
-            let max_v_entry_sq = self.blocks[i].v_exit * self.blocks[i].v_exit + 2.0 * self.blocks[i].a_max * self.blocks[i].distance;
+            let max_v_entry_sq = self.blocks[i].v_exit * self.blocks[i].v_exit
+                + 2.0 * self.blocks[i].a_max * self.blocks[i].distance;
             let max_v_entry = max_v_entry_sq.sqrt().min(self.blocks[i].v_requested);
             if self.blocks[i].v_entry > max_v_entry {
                 self.blocks[i].v_entry = max_v_entry;
@@ -161,7 +176,8 @@ impl<const N: usize> LookaheadQueue<N> {
 
         // Forward pass: ensure each block can accelerate from entry velocity
         for i in 0..n {
-            let max_v_exit_sq = self.blocks[i].v_entry * self.blocks[i].v_entry + 2.0 * self.blocks[i].a_max * self.blocks[i].distance;
+            let max_v_exit_sq = self.blocks[i].v_entry * self.blocks[i].v_entry
+                + 2.0 * self.blocks[i].a_max * self.blocks[i].distance;
             let max_v_exit = max_v_exit_sq.sqrt().min(self.blocks[i].v_requested);
             if self.blocks[i].v_exit > max_v_exit {
                 self.blocks[i].v_exit = max_v_exit;
@@ -182,8 +198,12 @@ mod tests {
         let mut queue: LookaheadQueue<16> = LookaheadQueue::new(0.05);
 
         // Right angle turn: (0,0) -> (100,0) -> (100,100)
-        queue.push_move([0.0, 0.0, 0.0], [100.0, 0.0, 0.0], 100.0, 1000.0).unwrap();
-        queue.push_move([100.0, 0.0, 0.0], [100.0, 100.0, 0.0], 100.0, 1000.0).unwrap();
+        queue
+            .push_move([0.0, 0.0, 0.0], [100.0, 0.0, 0.0], 100.0, 1000.0)
+            .unwrap();
+        queue
+            .push_move([100.0, 0.0, 0.0], [100.0, 100.0, 0.0], 100.0, 1000.0)
+            .unwrap();
 
         assert_eq!(queue.len(), 2);
         // Entry of move 1 should be 0.0

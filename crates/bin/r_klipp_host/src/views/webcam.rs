@@ -1,5 +1,5 @@
-use dioxus::prelude::*;
 use crate::ui::*;
+use dioxus::prelude::*;
 
 #[component]
 pub fn WebcamView() -> Element {
@@ -55,7 +55,7 @@ pub fn WebcamView() -> Element {
                     // Simulated Video Feed Player Container
                     div {
                         class: "relative aspect-video w-full bg-slate-950 rounded-xl overflow-hidden border border-slate-800 flex flex-col items-center justify-center shadow-inner group",
-                        
+
                         // Video stream placeholder / overlay
                         div {
                             class: "absolute top-4 left-4 z-10 flex space-x-2",

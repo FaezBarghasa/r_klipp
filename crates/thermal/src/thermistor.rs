@@ -18,10 +18,9 @@ impl SteinhartHart {
 
 pub struct SteinhartHartConfig {
     pub reference_resistance_ohms: f32,
-    pub beta: Option<f32>, // Beta parameter for simpler calibration
+    pub beta: Option<f32>,          // Beta parameter for simpler calibration
     pub c_coeffs: Option<[f32; 3]>, // A, B, C coefficients for Steinhart-Hart
 }
-
 
 pub struct Thermistor {
     config: SteinhartHartConfig,
@@ -82,8 +81,8 @@ impl Thermistor {
 
     /// Applies an Exponential Moving Average filter to the temperature.
     pub fn update_temperature_ema(&mut self, new_temperature: f32) -> f32 {
-        self.current_temperature_ema =
-            self.ema_alpha * new_temperature + (1.0 - self.ema_alpha) * self.current_temperature_ema;
+        self.current_temperature_ema = self.ema_alpha * new_temperature
+            + (1.0 - self.ema_alpha) * self.current_temperature_ema;
         self.current_temperature_ema
     }
 

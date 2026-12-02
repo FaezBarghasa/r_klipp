@@ -1,5 +1,8 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use klipper_proto::{crc::crc16_ccitt, parser::{Parser, SYNC_BYTE}};
+use criterion::{Criterion, black_box, criterion_group, criterion_main};
+use klipper_proto::{
+    crc::crc16_ccitt,
+    parser::{Parser, SYNC_BYTE},
+};
 
 /// Helper to construct a valid Klipper message frame for testing.
 fn build_bench_frame(seq: u8, command_id: u8, payload: &[u8]) -> Vec<u8> {
@@ -15,7 +18,6 @@ fn build_bench_frame(seq: u8, command_id: u8, payload: &[u8]) -> Vec<u8> {
     frame.extend_from_slice(&crc.to_be_bytes());
     frame
 }
-
 
 fn benchmark_parse(c: &mut Criterion) {
     let parser = Parser::new();

@@ -5,7 +5,7 @@
 //! Pronterface, etc., to connect and send commands as if they were talking
 //! directly to a printer.
 
-use crate::gcode::{parse_gcode, GCode};
+use crate::gcode::{GCode, parse_gcode};
 use anyhow::Result;
 use std::path::Path;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};

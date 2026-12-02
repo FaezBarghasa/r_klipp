@@ -7,7 +7,7 @@ pub enum Plane {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Units {
-    Inches, // G20
+    Inches,      // G20
     Millimeters, // G21
 }
 
@@ -19,8 +19,8 @@ pub enum DistanceMode {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum FeedrateMode {
-    UnitsPerMinute, // G94
-    InverseTime,    // G93
+    UnitsPerMinute,     // G94
+    InverseTime,        // G93
     UnitsPerRevolution, // G95
 }
 

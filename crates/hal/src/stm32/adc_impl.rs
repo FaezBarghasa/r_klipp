@@ -8,4 +8,3 @@ impl AdcDma for Stm32AdcDma {
         Ok(())
     }
 }
-

@@ -1,4 +1,3 @@
-
 use nalgebra::{Matrix2, Vector2};
 
 pub struct VisionSystem {
@@ -20,10 +19,7 @@ impl VisionSystem {
     }
 
     pub fn apply_rotation(&self, x: f32, y: f32, angle: f32) -> (f32, f32) {
-        let rotation_matrix = Matrix2::new(
-            angle.cos(), -angle.sin(),
-            angle.sin(), angle.cos(),
-        );
+        let rotation_matrix = Matrix2::new(angle.cos(), -angle.sin(), angle.sin(), angle.cos());
         let point = Vector2::new(x, y);
         let rotated_point = rotation_matrix * point;
         (rotated_point.x, rotated_point.y)

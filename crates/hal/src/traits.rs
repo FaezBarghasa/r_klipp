@@ -99,7 +99,8 @@ pub trait Gpio {
 /// An asynchronous DMA transfer.
 pub trait Dma {
     type Error;
-    async fn transfer(&mut self, src: &[u8], dst: &mut [u8], len: usize) -> Result<(), Self::Error>;
+    async fn transfer(&mut self, src: &[u8], dst: &mut [u8], len: usize)
+    -> Result<(), Self::Error>;
 }
 
 /// An asynchronous CAN bus interface.
@@ -109,4 +110,3 @@ pub trait Can {
     async fn transmit(&mut self, frame: &Self::Frame) -> Result<(), Self::Error>;
     async fn receive(&mut self) -> Result<Self::Frame, Self::Error>;
 }
-

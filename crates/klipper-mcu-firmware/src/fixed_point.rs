@@ -20,7 +20,7 @@
 //! still significantly faster and more deterministic than software floating-point
 //! operations on most Cortex-M MCUs.
 
-use core::ops::{Add, Div, Mul, Sub, Neg};
+use core::ops::{Add, Div, Mul, Neg, Sub};
 use fixed::types::I16F16;
 
 /// A 16.16 fixed-point number, wrapping `fixed::types::I16F16`.

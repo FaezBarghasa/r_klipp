@@ -19,13 +19,16 @@ pub struct SyncIoScheduler<const CAPACITY: usize = 32> {
 
 impl<const CAPACITY: usize> SyncIoScheduler<CAPACITY> {
     pub fn new() -> Self {
-        Self {
-            events: Vec::new(),
-        }
+        Self { events: Vec::new() }
     }
 
     /// Schedules an I/O event at a future hardware timestamp
-    pub fn schedule_event(&mut self, pin_id: u8, target_timestamp_us: u64, state: bool) -> Result<(), ScheduledIoEvent> {
+    pub fn schedule_event(
+        &mut self,
+        pin_id: u8,
+        target_timestamp_us: u64,
+        state: bool,
+    ) -> Result<(), ScheduledIoEvent> {
         let event = ScheduledIoEvent {
             pin_id,
             target_timestamp_us,

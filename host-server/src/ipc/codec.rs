@@ -79,7 +79,10 @@ mod tests {
         let mut codec = EtxCodec::new();
         let mut buf = BytesMut::from(&b"{\"id\":1,\"result\":\"ok\"}\x03"[..]);
 
-        let decoded = codec.decode(&mut buf).unwrap().expect("should decode frame");
+        let decoded = codec
+            .decode(&mut buf)
+            .unwrap()
+            .expect("should decode frame");
         assert_eq!(decoded, b"{\"id\":1,\"result\":\"ok\"}");
         assert!(buf.is_empty());
     }
@@ -103,7 +106,9 @@ mod tests {
         let mut codec = EtxCodec::new();
         let mut buf = BytesMut::new();
 
-        codec.encode("{\"id\":1}".as_bytes().to_vec(), &mut buf).unwrap();
+        codec
+            .encode("{\"id\":1}".as_bytes().to_vec(), &mut buf)
+            .unwrap();
         assert_eq!(buf.as_ref(), b"{\"id\":1}\x03");
     }
 }

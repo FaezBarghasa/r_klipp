@@ -1,5 +1,5 @@
-use tokio::io::{AsyncBufReadExt, BufReader};
 use std::collections::HashMap;
+use tokio::io::{AsyncBufReadExt, BufReader};
 
 #[derive(Default)]
 pub struct GcodeParser {
@@ -11,7 +11,10 @@ impl GcodeParser {
         Default::default()
     }
 
-    pub async fn parse_stream<R: tokio::io::AsyncRead + Unpin>(&mut self, reader: R) -> Vec<String> {
+    pub async fn parse_stream<R: tokio::io::AsyncRead + Unpin>(
+        &mut self,
+        reader: R,
+    ) -> Vec<String> {
         let mut reader = BufReader::new(reader);
         let mut lines = Vec::new();
         let mut line = String::new();

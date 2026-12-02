@@ -40,7 +40,9 @@ pub fn parse_float(bytes: &[u8]) -> Option<(f32, usize)> {
 
     while i < bytes.len() && bytes[i].is_ascii_digit() {
         has_digits = true;
-        int_val = int_val.saturating_mul(10).saturating_add((bytes[i] - b'0') as u32);
+        int_val = int_val
+            .saturating_mul(10)
+            .saturating_add((bytes[i] - b'0') as u32);
         i += 1;
     }
 
@@ -77,7 +79,9 @@ pub fn parse_uint(bytes: &[u8]) -> Option<(u32, usize)> {
     let mut val: u32 = 0;
     let mut i = 0;
     while i < bytes.len() && bytes[i].is_ascii_digit() {
-        val = val.saturating_mul(10).saturating_add((bytes[i] - b'0') as u32);
+        val = val
+            .saturating_mul(10)
+            .saturating_add((bytes[i] - b'0') as u32);
         i += 1;
     }
 
@@ -92,7 +96,9 @@ pub fn tokenize_line<'a, const N: usize>(line: &'a str) -> Result<Vec<Token<'a>,
 
     while i < bytes.len() {
         // Skip whitespace
-        while i < bytes.len() && (bytes[i] == b' ' || bytes[i] == b'\t' || bytes[i] == b'\r' || bytes[i] == b'\n') {
+        while i < bytes.len()
+            && (bytes[i] == b' ' || bytes[i] == b'\t' || bytes[i] == b'\r' || bytes[i] == b'\n')
+        {
             i += 1;
         }
 

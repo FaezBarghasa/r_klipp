@@ -1,8 +1,8 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, black_box, criterion_group, criterion_main};
 use motion::{
+    CartesianPoint,
     kinematics::CartesianKinematics,
     planner::{Move, Planner, TrapezoidalPlanner},
-    CartesianPoint,
 };
 
 fn benchmark_planner(c: &mut Criterion) {
@@ -13,8 +13,16 @@ fn benchmark_planner(c: &mut Criterion) {
     };
     let planner = TrapezoidalPlanner::default();
     let mv = Move {
-        from: CartesianPoint { x: 0.0, y: 0.0, z: 0.0 },
-        to: CartesianPoint { x: 150.0, y: 50.0, z: 20.0 },
+        from: CartesianPoint {
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+        },
+        to: CartesianPoint {
+            x: 150.0,
+            y: 50.0,
+            z: 20.0,
+        },
         max_velocity: 100.0,
         max_acceleration: 1500.0,
     };
@@ -30,7 +38,9 @@ fn benchmark_planner(c: &mut Criterion) {
             #[cfg(not(feature = "alloc"))]
             {
                 // If no allocator, just drain the iterator
-                planner.plan_move(black_box(&kinematics), black_box(mv)).for_each(|_| {});
+                planner
+                    .plan_move(black_box(&kinematics), black_box(mv))
+                    .for_each(|_| {});
             }
         })
     });

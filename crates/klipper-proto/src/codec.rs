@@ -13,7 +13,7 @@
 //! The queue is defined by the caller; this module only provides the encoding
 //! routine and CRC calculation.
 
-use crc::{Crc, CRC_16_IBM_3740};
+use crc::{CRC_16_IBM_3740, Crc};
 use heapless::spsc::Queue;
 
 /// Fixed‑size packet according to the protocol layout.

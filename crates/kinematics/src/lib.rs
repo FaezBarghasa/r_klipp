@@ -1,12 +1,12 @@
 #![no_std]
 
 pub mod five_axis;
-pub mod wire_edm;
-pub mod ph_blending;
 pub mod matrix;
-pub mod robotics;
+pub mod ph_blending;
 pub mod pnp_dual_head;
+pub mod robotics;
 pub mod rtcp;
+pub mod wire_edm;
 
 pub use pnp_dual_head::DualHeadPnpKinematics;
 pub use rtcp::FiveAxisRtcpKinematics;
@@ -71,17 +71,22 @@ impl Kinematics for CoreXYKinematics {
 }
 
 impl CoreXYKinematics {
-    pub fn inverse_kinematics(&self, target: nalgebra::Vector3<f64>) -> Result<nalgebra::Vector3<f64>, KinematicsError> {
+    pub fn inverse_kinematics(
+        &self,
+        target: nalgebra::Vector3<f64>,
+    ) -> Result<nalgebra::Vector3<f64>, KinematicsError> {
         let motors = self.cartesian_to_motors([target.x, target.y, target.z, 0.0])?;
         Ok(nalgebra::Vector3::new(motors[0], motors[1], motors[2]))
     }
 
-    pub fn forward_kinematics(&self, motors: nalgebra::Vector3<f64>) -> Result<nalgebra::Vector3<f64>, KinematicsError> {
+    pub fn forward_kinematics(
+        &self,
+        motors: nalgebra::Vector3<f64>,
+    ) -> Result<nalgebra::Vector3<f64>, KinematicsError> {
         let cart = self.motors_to_cartesian([motors.x, motors.y, motors.z, 0.0])?;
         Ok(nalgebra::Vector3::new(cart[0], cart[1], cart[2]))
     }
 }
-
 
 /// Delta Kinematics (3-tower parallel Delta robot geometry)
 #[derive(Debug, Clone, Copy)]
@@ -154,8 +159,8 @@ mod tests {
 
         let motors = corexy.cartesian_to_motors(cart).unwrap();
         assert_eq!(motors[0], 150.0); // A = X + Y
-        assert_eq!(motors[1], 50.0);  // B = X - Y
-        assert_eq!(motors[2], 20.0);  // Z = Z
+        assert_eq!(motors[1], 50.0); // B = X - Y
+        assert_eq!(motors[2], 20.0); // Z = Z
         assert_eq!(motors[3], 1.5);
 
         let roundtrip = corexy.motors_to_cartesian(motors).unwrap();

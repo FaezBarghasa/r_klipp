@@ -1,4 +1,4 @@
-use embassy_executor::{Spawner, SpawnToken};
+use embassy_executor::{SpawnToken, Spawner};
 
 #[derive(Clone, Copy)]
 pub struct TaskSpawner {
@@ -14,4 +14,3 @@ impl TaskSpawner {
         self.spawner.spawn(token);
     }
 }
-

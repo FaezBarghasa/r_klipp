@@ -52,5 +52,8 @@ fn test_corexy_diagonal_motion() {
     let motors = corexy.inverse_kinematics(target).expect("Valid IK target");
 
     assert_eq!(motors.x, 20.0, "Motor A should move double");
-    assert_eq!(motors.y, 0.0, "Motor B should stay stationary during 45-deg diagonal");
+    assert_eq!(
+        motors.y, 0.0,
+        "Motor B should stay stationary during 45-deg diagonal"
+    );
 }

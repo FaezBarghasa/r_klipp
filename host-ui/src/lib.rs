@@ -57,6 +57,12 @@ impl PrinterState {
     }
 }
 
+impl Default for PrinterState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub fn merge_json(dest: &mut Value, src: &Value) {
     if let (Some(dest_obj), Some(src_obj)) = (dest.as_object_mut(), src.as_object()) {
         for (key, val) in src_obj {
@@ -92,10 +98,10 @@ pub fn reduce_printer_state(state: &mut PrinterState, update: &Value) {
                 state.bed_target = target as f32;
             }
         }
-        if let Some(fan) = obj.get("fan") {
-            if let Some(speed) = fan.get("speed").and_then(|s| s.as_f64()) {
-                state.fan_speed = speed as f32;
-            }
+        if let Some(fan) = obj.get("fan")
+            && let Some(speed) = fan.get("speed").and_then(|s| s.as_f64())
+        {
+            state.fan_speed = speed as f32;
         }
         if let Some(stats) = obj.get("print_stats") {
             if let Some(progress) = stats.get("progress").and_then(|p| p.as_f64()) {
@@ -149,7 +155,9 @@ pub async fn run_ui(mcu_cmd_sender: mpsc::Sender<HostToMcu>) -> Result<()> {
                         },
                         "id": 1
                     });
-                    let _ = write.send(Message::Text(subscribe_msg.to_string().into())).await;
+                    let _ = write
+                        .send(Message::Text(subscribe_msg.to_string().into()))
+                        .await;
 
                     let mut ping_interval = tokio::time::interval(Duration::from_secs(5));
                     let write_handle = tokio::spawn(async move {
@@ -167,34 +175,35 @@ pub async fn run_ui(mcu_cmd_sender: mpsc::Sender<HostToMcu>) -> Result<()> {
                     while let Some(message) = read.next().await {
                         match message {
                             Ok(Message::Text(text)) => {
-                                if let Ok(json) = serde_json::from_str::<Value>(&text) {
-                                    if json["method"].as_str() == Some("notify_status_update") {
-                                        if let Some(params) = json["params"].get(0) {
-                                            reduce_printer_state(&mut local_state, params);
-                                            let ext_temp = local_state.extruder_temp;
-                                            let ext_tgt = local_state.extruder_target;
-                                            let bed_temp = local_state.bed_temp;
-                                            let bed_tgt = local_state.bed_target;
-                                            let fan_spd = local_state.fan_speed;
-                                            let prog = local_state.print_progress;
-                                            let pstate = local_state.printer_state.clone();
-                                            let fname = local_state.print_filename.clone();
+                                if let Ok(json) = serde_json::from_str::<Value>(&text)
+                                    && json["method"].as_str() == Some("notify_status_update")
+                                    && let Some(params) = json["params"].get(0)
+                                {
+                                    reduce_printer_state(&mut local_state, params);
+                                    let ext_temp = local_state.extruder_temp;
+                                    let ext_tgt = local_state.extruder_target;
+                                    let bed_temp = local_state.bed_temp;
+                                    let bed_tgt = local_state.bed_target;
+                                    let fan_spd = local_state.fan_speed;
+                                    let prog = local_state.print_progress;
+                                    let pstate = local_state.printer_state.clone();
+                                    let fname = local_state.print_filename.clone();
 
-                                            let ui_c = ui_handle_clone.clone();
-                                            let _ = slint::invoke_from_event_loop(move || {
-                                                if let Some(ui) = ui_c.upgrade() {
-                                                    ui.set_nozzle_temp_actual(ext_temp);
-                                                    ui.set_nozzle_temp_target(ext_tgt);
-                                                    ui.set_bed_temp_actual(bed_temp);
-                                                    ui.set_bed_temp_target(bed_tgt);
-                                                    ui.set_fan_speed(fan_spd);
-                                                    ui.set_print_progress(prog);
-                                                    ui.set_printer_state(slint::SharedString::from(pstate));
-                                                    ui.set_current_print_file(slint::SharedString::from(fname));
-                                                }
-                                            });
+                                    let ui_c = ui_handle_clone.clone();
+                                    let _ = slint::invoke_from_event_loop(move || {
+                                        if let Some(ui) = ui_c.upgrade() {
+                                            ui.set_nozzle_temp_actual(ext_temp);
+                                            ui.set_nozzle_temp_target(ext_tgt);
+                                            ui.set_bed_temp_actual(bed_temp);
+                                            ui.set_bed_temp_target(bed_tgt);
+                                            ui.set_fan_speed(fan_spd);
+                                            ui.set_print_progress(prog);
+                                            ui.set_printer_state(slint::SharedString::from(pstate));
+                                            ui.set_current_print_file(slint::SharedString::from(
+                                                fname,
+                                            ));
                                         }
-                                    }
+                                    });
                                 }
                             }
                             Ok(Message::Close(_)) => {
@@ -211,7 +220,10 @@ pub async fn run_ui(mcu_cmd_sender: mpsc::Sender<HostToMcu>) -> Result<()> {
                     write_handle.abort();
                 }
                 Err(e) => {
-                    error!("Failed to connect to WebSocket: {}. Retrying in 3 seconds...", e);
+                    error!(
+                        "Failed to connect to WebSocket: {}. Retrying in 3 seconds...",
+                        e
+                    );
                 }
             }
             tokio::time::sleep(Duration::from_secs(3)).await;
@@ -263,7 +275,12 @@ pub async fn run_ui(mcu_cmd_sender: mpsc::Sender<HostToMcu>) -> Result<()> {
                 .json(&serde_json::json!({ "filename": name_str }))
                 .send()
                 .await;
-            let _ = mcu_tx.send(HostToMcu::GCode(format!("SDCARD_PRINT_FILE FILENAME=\"{}\"", name_str))).await;
+            let _ = mcu_tx
+                .send(HostToMcu::GCode(format!(
+                    "SDCARD_PRINT_FILE FILENAME=\"{}\"",
+                    name_str
+                )))
+                .await;
         });
     });
 
@@ -273,34 +290,36 @@ pub async fn run_ui(mcu_cmd_sender: mpsc::Sender<HostToMcu>) -> Result<()> {
         let client = http_client_clone.clone();
         let ui_c = ui_handle_clone.clone();
         tokio::spawn(async move {
-            if let Ok(res) = client.get(format!("{}/server/files/list", API_BASE_URL)).send().await {
-                if let Ok(json) = res.json::<serde_json::Value>().await {
-                    if let Some(files_array) = json.as_array() {
-                        let files_data: Vec<(String, String, bool)> = files_array
-                            .iter()
-                            .filter_map(|f| {
-                                let name = f["name"].as_str()?.to_string();
-                                let size = f["size"].as_str().unwrap_or("0 B").to_string();
-                                let is_dir = f["is_dir"].as_bool().unwrap_or(false);
-                                Some((name, size, is_dir))
+            if let Ok(res) = client
+                .get(format!("{}/server/files/list", API_BASE_URL))
+                .send()
+                .await
+                && let Ok(json) = res.json::<serde_json::Value>().await
+                && let Some(files_array) = json.as_array()
+            {
+                let files_data: Vec<(String, String, bool)> = files_array
+                    .iter()
+                    .filter_map(|f| {
+                        let name = f["name"].as_str()?.to_string();
+                        let size = f["size"].as_str().unwrap_or("0 B").to_string();
+                        let is_dir = f["is_dir"].as_bool().unwrap_or(false);
+                        Some((name, size, is_dir))
+                    })
+                    .collect();
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let Some(ui) = ui_c.upgrade() {
+                        let gcode_files: Vec<GCodeFileInfo> = files_data
+                            .into_iter()
+                            .map(|(name, size, is_dir)| GCodeFileInfo {
+                                name: slint::SharedString::from(name),
+                                size: slint::SharedString::from(size),
+                                is_dir,
+                                thumbnail: Default::default(),
                             })
                             .collect();
-                        let _ = slint::invoke_from_event_loop(move || {
-                            if let Some(ui) = ui_c.upgrade() {
-                                let gcode_files: Vec<GCodeFileInfo> = files_data
-                                    .into_iter()
-                                    .map(|(name, size, is_dir)| GCodeFileInfo {
-                                        name: slint::SharedString::from(name),
-                                        size: slint::SharedString::from(size),
-                                        is_dir,
-                                        thumbnail: Default::default(),
-                                    })
-                                    .collect();
-                                ui.set_gcode_files(Rc::new(slint::VecModel::from(gcode_files)).into());
-                            }
-                        });
+                        ui.set_gcode_files(Rc::new(slint::VecModel::from(gcode_files)).into());
                     }
-                }
+                });
             }
         });
     });
@@ -337,7 +356,11 @@ pub async fn run_ui(mcu_cmd_sender: mpsc::Sender<HostToMcu>) -> Result<()> {
         let tx = mcu_sender_clone.clone();
         let ax = axis.to_string();
         tokio::spawn(async move {
-            let cmd = if ax == "all" || ax == "ALL" { "G28".to_string() } else { format!("G28 {}", ax) };
+            let cmd = if ax == "all" || ax == "ALL" {
+                "G28".to_string()
+            } else {
+                format!("G28 {}", ax)
+            };
             let _ = tx.send(HostToMcu::GCode(cmd)).await;
         });
     });
@@ -348,7 +371,14 @@ pub async fn run_ui(mcu_cmd_sender: mpsc::Sender<HostToMcu>) -> Result<()> {
         let ax = axis.to_string();
         tokio::spawn(async move {
             let _ = tx.send(HostToMcu::GCode("G91".to_string())).await;
-            let _ = tx.send(HostToMcu::GCode(format!("G1 {}{} F{}", ax, dist, spd * 60.0))).await;
+            let _ = tx
+                .send(HostToMcu::GCode(format!(
+                    "G1 {}{} F{}",
+                    ax,
+                    dist,
+                    spd * 60.0
+                )))
+                .await;
             let _ = tx.send(HostToMcu::GCode("G90".to_string())).await;
         });
     });
@@ -366,7 +396,9 @@ pub async fn run_ui(mcu_cmd_sender: mpsc::Sender<HostToMcu>) -> Result<()> {
         let tx = mcu_sender_clone.clone();
         tokio::spawn(async move {
             let _ = tx.send(HostToMcu::GCode("M83".to_string())).await;
-            let _ = tx.send(HostToMcu::GCode(format!("G1 E{} F{}", dist, spd * 60.0))).await;
+            let _ = tx
+                .send(HostToMcu::GCode(format!("G1 E{} F{}", dist, spd * 60.0)))
+                .await;
         });
     });
 

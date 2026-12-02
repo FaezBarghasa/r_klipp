@@ -1,10 +1,10 @@
-use actix_web::{test, web, App};
+use actix_web::{App, test, web};
 use std::sync::Arc;
-use tokio::sync::{broadcast, mpsc, RwLock};
+use tokio::sync::{RwLock, broadcast, mpsc};
 
 use host_server::api::{
-    get_printer_info, get_server_files_list, get_server_info, post_gcode_script,
-    query_printer_objects, AppState, MachineState,
+    AppState, MachineState, get_printer_info, get_server_files_list, get_server_info,
+    post_gcode_script, query_printer_objects,
 };
 use host_server::bridge::HostToMcu;
 use host_server::db::Database;
@@ -26,7 +26,10 @@ async fn test_printer_info_endpoint() {
         telemetry_broadcaster: telemetry_tx,
         mcu_cmd_sender: mcu_tx,
         machine_state,
-        file_manager: Arc::new(host_server::components::FileManager::new("/tmp/test_gcodes", "/tmp/test_config")),
+        file_manager: Arc::new(host_server::components::FileManager::new(
+            "/tmp/test_gcodes",
+            "/tmp/test_config",
+        )),
         job_queue: Arc::new(host_server::components::JobQueue::new()),
         data_store: Arc::new(host_server::components::DataStore::new(600.0)),
         machine_mgr: Arc::new(host_server::components::MachineManager::new()),
@@ -49,7 +52,10 @@ async fn test_printer_info_endpoint() {
 
     let body: serde_json::Value = test::read_body_json(resp).await;
     assert_eq!(body["result"]["state"], "ready");
-    assert_eq!(body["result"]["software_version"], env!("CARGO_PKG_VERSION"));
+    assert_eq!(
+        body["result"]["software_version"],
+        env!("CARGO_PKG_VERSION")
+    );
 
     let req_server = test::TestRequest::get().uri("/server/info").to_request();
     let resp_server = test::call_service(&app, req_server).await;
@@ -79,7 +85,10 @@ async fn test_objects_query_and_gcode_script() {
         telemetry_broadcaster: telemetry_tx,
         mcu_cmd_sender: mcu_tx,
         machine_state,
-        file_manager: Arc::new(host_server::components::FileManager::new("/tmp/test_gcodes", "/tmp/test_config")),
+        file_manager: Arc::new(host_server::components::FileManager::new(
+            "/tmp/test_gcodes",
+            "/tmp/test_config",
+        )),
         job_queue: Arc::new(host_server::components::JobQueue::new()),
         data_store: Arc::new(host_server::components::DataStore::new(600.0)),
         machine_mgr: Arc::new(host_server::components::MachineManager::new()),
@@ -91,14 +100,19 @@ async fn test_objects_query_and_gcode_script() {
     let app = test::init_service(
         App::new()
             .app_data(app_state)
-            .route("/printer/objects/query", web::get().to(query_printer_objects))
+            .route(
+                "/printer/objects/query",
+                web::get().to(query_printer_objects),
+            )
             .route("/printer/gcode/script", web::post().to(post_gcode_script))
             .route("/server/files/list", web::get().to(get_server_files_list)),
     )
     .await;
 
     // 1. Query objects
-    let req_query = test::TestRequest::get().uri("/printer/objects/query").to_request();
+    let req_query = test::TestRequest::get()
+        .uri("/printer/objects/query")
+        .to_request();
     let resp_query = test::call_service(&app, req_query).await;
     assert!(resp_query.status().is_success());
 

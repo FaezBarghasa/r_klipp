@@ -89,7 +89,6 @@ impl<'a, T: Float + One + Copy> NtcThermistor<'a, T> {
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;

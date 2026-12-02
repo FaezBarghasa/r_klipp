@@ -38,36 +38,36 @@ impl<const N: usize> StepperController<N> {
     }
 
     /// Executes the next step from the queue. Designed to be called inside a high-priority ISR.
-    /// 
+    ///
     /// # Safety
     /// This function performs raw pointer writes to hardware memory.
     /// `bsrr_ptr` must point to a valid GPIO Port Bit Set/Reset Register.
     /// `arr_ptr` must point to a valid Timer Auto-Reload Register.
     pub unsafe fn execute_next_step_isr(&mut self, bsrr_ptr: *mut u32, arr_ptr: *mut u32) {
         if let Some(segment) = self.queue.dequeue() {
-        unsafe {
-            if self.current_dir != segment.direction {
-                self.current_dir = segment.direction;
-                
-                // Immediate writing of the direction bit-set state to the raw BSRR address
-                // Hardware layout mapping: lower 16 bits set the pin, upper 16 bits reset the pin.
-                if self.current_dir {
-                    core::ptr::write_volatile(bsrr_ptr, self.dir_pin_mask);
-                } else {
-                    core::ptr::write_volatile(bsrr_ptr, self.dir_pin_mask << 16);
+            unsafe {
+                if self.current_dir != segment.direction {
+                    self.current_dir = segment.direction;
+
+                    // Immediate writing of the direction bit-set state to the raw BSRR address
+                    // Hardware layout mapping: lower 16 bits set the pin, upper 16 bits reset the pin.
+                    if self.current_dir {
+                        core::ptr::write_volatile(bsrr_ptr, self.dir_pin_mask);
+                    } else {
+                        core::ptr::write_volatile(bsrr_ptr, self.dir_pin_mask << 16);
+                    }
                 }
+
+                // Writing interval_ticks directly to the Timer Auto-Reload ARR address
+                core::ptr::write_volatile(arr_ptr, segment.interval_ticks);
+
+                // Toggling the step pin with minimum clock-cycle latency via BSRR
+                // Set the step pin high
+                core::ptr::write_volatile(bsrr_ptr, self.step_pin_mask);
+
+                // Reset the step pin low immediately to generate the minimum step pulse
+                core::ptr::write_volatile(bsrr_ptr, self.step_pin_mask << 16);
             }
-
-            // Writing interval_ticks directly to the Timer Auto-Reload ARR address
-            core::ptr::write_volatile(arr_ptr, segment.interval_ticks);
-
-            // Toggling the step pin with minimum clock-cycle latency via BSRR
-            // Set the step pin high
-            core::ptr::write_volatile(bsrr_ptr, self.step_pin_mask);
-            
-            // Reset the step pin low immediately to generate the minimum step pulse
-            core::ptr::write_volatile(bsrr_ptr, self.step_pin_mask << 16);
-        }
         }
     }
 }

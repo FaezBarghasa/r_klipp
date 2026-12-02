@@ -4,10 +4,10 @@
 //! read the values from the thermistors. The raw ADC values are then converted to
 //! temperatures and made available to other tasks, such as the heater control task.
 
-use embassy_stm32::peripherals::ADC1;
-use embassy_stm32::adc::Adc;
-use crate::heater::HeaterSharedState;
 use crate::fixed_point::Fixed16_16;
+use crate::heater::HeaterSharedState;
+use embassy_stm32::adc::Adc;
+use embassy_stm32::peripherals::ADC1;
 
 /// Steinhart-Hart/Beta parameter temperature conversion.
 /// Converts raw 12-bit ADC value to temperature in Celsius.
@@ -18,23 +18,23 @@ pub fn adc_to_celsius(raw_adc: u16) -> f32 {
     if raw_adc >= 4095 {
         return 999.0; // Short circuit / error state
     }
-    
+
     let r_pullup = 4700.0; // 4.7k Ohm pullup resistor
     let adc_max = 4095.0;
-    
+
     // Calculate thermistor resistance: R = R_pu * (raw_adc / (adc_max - raw_adc))
     let r_therm = r_pullup * (raw_adc as f32 / (adc_max - raw_adc as f32));
-    
+
     // Beta parameters for standard 100k NTC 3950:
     let beta = 3950.0;
     let r0 = 100000.0;
     let t0 = 298.15; // 25 C in Kelvin
-    
+
     // 1/T = 1/T0 + 1/Beta * ln(R/R0)
     let ln_r_r0 = libm::logf(r_therm / r0);
     let inv_t = (1.0 / t0) + (1.0 / beta) * ln_r_r0;
     let t_kelvin = 1.0 / inv_t;
-    
+
     t_kelvin - 273.15 // Celsius
 }
 
@@ -50,7 +50,7 @@ pub async fn adc_task(
     defmt::info!("ADC task started");
 
     let mut adc = Adc::new(adc_periph, &mut embassy_time::Delay);
-    
+
     // 12-bit resolution is standard on STM32F407, but set explicitly if needed
     adc.set_sample_time(embassy_stm32::adc::SampleTime::Cycles480);
 
@@ -82,6 +82,11 @@ pub async fn adc_task(
         let mut current_temp_lock = state.current_temp.lock().await;
         *current_temp_lock = Fixed16_16::from_float(temp_celsius);
 
-        defmt::trace!("ADC Raw: {}, Filtered: {}, Temp: {} C", raw_val, filtered_val, temp_celsius);
+        defmt::trace!(
+            "ADC Raw: {}, Filtered: {}, Temp: {} C",
+            raw_val,
+            filtered_val,
+            temp_celsius
+        );
     }
 }

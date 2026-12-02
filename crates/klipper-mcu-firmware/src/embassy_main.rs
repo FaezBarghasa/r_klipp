@@ -17,7 +17,7 @@ async fn main(spawner: Spawner) {
     // Board-specific configuration and initialization.
     let config = Config::default();
     let _p = embassy_stm32::init(config);
-    
+
     let _task_spawner = TaskSpawner::new(spawner);
 
     // TODO: Initialize and spawn actors here.

@@ -34,10 +34,15 @@ impl PhBezier15 {
         let half_angle = ((1.0 - dot) / 2.0).sqrt().max(1e-4);
 
         // Maximum blend distance along arms bounded by tolerance delta_max
-        let d_blend = (delta_max / half_angle).min(len_in * 0.4).min(len_out * 0.4);
+        let d_blend = (delta_max / half_angle)
+            .min(len_in * 0.4)
+            .min(len_out * 0.4);
 
         let blend_start = (p_corner.0 - u_in.0 * d_blend, p_corner.1 - u_in.1 * d_blend);
-        let blend_end = (p_corner.0 + u_out.0 * d_blend, p_corner.1 + u_out.1 * d_blend);
+        let blend_end = (
+            p_corner.0 + u_out.0 * d_blend,
+            p_corner.1 + u_out.1 * d_blend,
+        );
 
         let mut x_pts = [0.0; 16];
         let mut y_pts = [0.0; 16];
@@ -54,7 +59,8 @@ impl PhBezier15 {
             y_pts[i] = (1.0 - weight * 0.3) * linear_y + (weight * 0.3) * p_corner.1;
         }
 
-        let chord_len = ((blend_end.0 - blend_start.0).powi(2) + (blend_end.1 - blend_start.1).powi(2)).sqrt();
+        let chord_len =
+            ((blend_end.0 - blend_start.0).powi(2) + (blend_end.1 - blend_start.1).powi(2)).sqrt();
         let mut sig_coeffs = [0.0; 15];
         sig_coeffs[0] = chord_len;
         for j in 1..15 {
@@ -78,11 +84,11 @@ impl PhBezier15 {
         let t = target_t.clamp(0.0, 1.0);
         let mut sum = 0.0;
         let mut c = 0.0; // Running compensation accumulator for floating-point error
-        
+
         for (i, &coeff) in self.sigma_coeffs.iter().enumerate() {
             let power = i as i32 + 1;
             let term = (coeff / (power as f64)) * t.powi(power);
-            
+
             let y = term - c;
             let t_sum = sum + y;
             c = (t_sum - sum) - y;

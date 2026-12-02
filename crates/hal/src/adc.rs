@@ -64,4 +64,3 @@ impl DmaAdcFilter {
         self.filtered_value
     }
 }
-

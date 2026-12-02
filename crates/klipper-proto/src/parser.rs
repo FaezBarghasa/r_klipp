@@ -26,7 +26,10 @@ impl FrameParser {
 
     /// Attempts to parse a single framed packet from `data`.
     /// Returns `Ok(Some((RawFrame, bytes_consumed)))` on success.
-    pub fn parse<'a>(&self, data: &'a [u8]) -> Result<Option<(RawFrame<'a>, usize)>, (ProtoError, usize)> {
+    pub fn parse<'a>(
+        &self,
+        data: &'a [u8],
+    ) -> Result<Option<(RawFrame<'a>, usize)>, (ProtoError, usize)> {
         if data.is_empty() {
             return Ok(None);
         }
@@ -61,11 +64,19 @@ impl FrameParser {
             frame_data[total_frame_len - 1],
         ]);
 
-        let computed_crc = crate::crc::crc16_ccitt(&frame_data[1..total_frame_len - 2], total_frame_len - 3);
+        let computed_crc =
+            crate::crc::crc16_ccitt(&frame_data[1..total_frame_len - 2], total_frame_len - 3);
         if expected_crc != computed_crc {
             return Err((ProtoError::InvalidCrc, sync_pos + 1));
         }
 
-        Ok(Some((RawFrame { sequence: seq, command_id: cmd_id, payload }, sync_pos + total_frame_len)))
+        Ok(Some((
+            RawFrame {
+                sequence: seq,
+                command_id: cmd_id,
+                payload,
+            },
+            sync_pos + total_frame_len,
+        )))
     }
 }

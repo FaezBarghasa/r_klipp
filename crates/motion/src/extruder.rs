@@ -24,7 +24,11 @@ impl GenericExtruderAxis {
     }
 
     /// Computes advance-compensated extrusion distance given nominal distance and velocity.
-    pub fn compute_compensated_advance(&self, nominal_delta_e_mm: f64, current_velocity_mms: f64) -> f64 {
+    pub fn compute_compensated_advance(
+        &self,
+        nominal_delta_e_mm: f64,
+        current_velocity_mms: f64,
+    ) -> f64 {
         let scaled_nominal = nominal_delta_e_mm * self.volumetric_multiplier;
         let advance_offset = self.pressure_advance_k * current_velocity_mms;
         scaled_nominal + advance_offset

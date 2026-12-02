@@ -12,7 +12,10 @@ use tokio::time::sleep;
 use tracing::info;
 
 /// A mock MCU that reads commands from a channel and writes back responses.
-async fn run_mock_mcu(mut host_to_mcu_rx: impl AsyncReadExt + Unpin, mut mcu_to_host_tx: impl AsyncWriteExt + Unpin) {
+async fn run_mock_mcu(
+    mut host_to_mcu_rx: impl AsyncReadExt + Unpin,
+    mut mcu_to_host_tx: impl AsyncWriteExt + Unpin,
+) {
     info!("[MCU Emulator] Started.");
     let mut buf = [0; 128];
     loop {
@@ -39,7 +42,10 @@ async fn run_mock_mcu(mut host_to_mcu_rx: impl AsyncReadExt + Unpin, mut mcu_to_
 }
 
 /// A simplified host application that sends commands.
-async fn run_host(mut host_to_mcu_tx: impl AsyncWriteExt + Unpin, mut mcu_to_host_rx: impl AsyncReadExt + Unpin) {
+async fn run_host(
+    mut host_to_mcu_tx: impl AsyncWriteExt + Unpin,
+    mut mcu_to_host_rx: impl AsyncReadExt + Unpin,
+) {
     info!("[Host] Started.");
     let mut response_buf = [0; 128];
     for i in 0..5 {
@@ -52,7 +58,10 @@ async fn run_host(mut host_to_mcu_tx: impl AsyncWriteExt + Unpin, mut mcu_to_hos
 
         // Wait for a response from the MCU.
         match mcu_to_host_rx.read(&mut response_buf).await {
-            Ok(n) => info!("[Host] Received response: {}", String::from_utf8_lossy(&response_buf[..n]).trim()),
+            Ok(n) => info!(
+                "[Host] Received response: {}",
+                String::from_utf8_lossy(&response_buf[..n]).trim()
+            ),
             Err(_) => {
                 info!("[Host] MCU disconnected.");
                 break;
@@ -81,4 +90,3 @@ async fn main() -> Result<()> {
     let _ = tokio::try_join!(mcu_handle, host_handle)?;
     Ok(())
 }
-

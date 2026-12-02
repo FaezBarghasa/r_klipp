@@ -1,4 +1,4 @@
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use dashmap::DashMap;
 use std::sync::Arc;
 use tokio::sync::broadcast;
@@ -50,6 +50,9 @@ impl Context {
             // Note: Since comp is Arc<dyn Component>, downcasting Arc requires unsafe or downcast_rs.
             // For general lookup, components can provide typed accessors or traits.
         }
-        Err(anyhow!("Downcasting component '{}' requires concrete trait method", name))
+        Err(anyhow!(
+            "Downcasting component '{}' requires concrete trait method",
+            name
+        ))
     }
 }

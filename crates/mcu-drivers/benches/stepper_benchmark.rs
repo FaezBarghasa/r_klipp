@@ -1,4 +1,4 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, black_box, criterion_group, criterion_main};
 use mcu_drivers::stepper::{StepSegment, StepperController};
 
 fn benchmark_enqueue(c: &mut Criterion) {

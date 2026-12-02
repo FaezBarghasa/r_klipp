@@ -1,4 +1,4 @@
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use cobs::decode_in_place;
 use log::{error, info, warn};
 use postcard::{from_bytes, to_allocvec_cobs};
@@ -7,7 +7,7 @@ use std::io::ErrorKind;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::sync::{broadcast, mpsc, RwLock};
+use tokio::sync::{RwLock, broadcast, mpsc};
 use tokio::time::sleep;
 use tokio_serial::{SerialPortBuilderExt, SerialStream};
 
@@ -47,7 +47,11 @@ pub enum Command {
     SetToolTemp(f32),
     SetBedTemp(f32),
     Home(Axis),
-    Move { x: Option<f32>, y: Option<f32>, z: Option<f32> },
+    Move {
+        x: Option<f32>,
+        y: Option<f32>,
+        z: Option<f32>,
+    },
 }
 
 #[derive(Debug, Serialize, Deserialize, PartialEq, Clone)]
@@ -160,7 +164,13 @@ impl SerialBridge {
                         Ok(decoded_len) => {
                             match from_bytes::<McuToHost>(&frame_data[..decoded_len]) {
                                 Ok(mcu_msg) => {
-                                    if let Err(e) = Self::handle_mcu_message(&telemetry_broadcaster, &machine_state, mcu_msg).await {
+                                    if let Err(e) = Self::handle_mcu_message(
+                                        &telemetry_broadcaster,
+                                        &machine_state,
+                                        mcu_msg,
+                                    )
+                                    .await
+                                    {
                                         error!("Error handling MCU message: {:?}", e);
                                     }
                                 }
@@ -187,10 +197,14 @@ impl SerialBridge {
         }
     }
 
-    async fn write_loop(cmd_rx: &mut mpsc::Receiver<HostToMcu>, writer: &mut (impl AsyncWriteExt + Unpin)) -> Result<()> {
+    async fn write_loop(
+        cmd_rx: &mut mpsc::Receiver<HostToMcu>,
+        writer: &mut (impl AsyncWriteExt + Unpin),
+    ) -> Result<()> {
         while let Some(cmd) = cmd_rx.recv().await {
             info!("Sending command to MCU: {:?}", cmd);
-            let used = to_allocvec_cobs(&cmd).map_err(|e| anyhow!("Postcard serialize error: {:?}", e))?;
+            let used =
+                to_allocvec_cobs(&cmd).map_err(|e| anyhow!("Postcard serialize error: {:?}", e))?;
 
             match writer.write_all(&used).await {
                 Ok(_) => {}

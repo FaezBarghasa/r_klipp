@@ -1,6 +1,6 @@
 use actix_web::dev::Payload;
 use actix_web::{FromRequest, HttpRequest};
-use futures_util::future::{ok, Ready};
+use futures_util::future::{Ready, ok};
 use serde_json::Value;
 use std::collections::HashMap;
 
@@ -71,8 +71,9 @@ impl FromRequest for TypedQuery {
                         "false" | "0" => Value::Bool(false),
                         _ => Value::String(val_decoded),
                     },
-                    "json" => serde_json::from_str(&val_decoded)
-                        .unwrap_or(Value::String(val_decoded)),
+                    "json" => {
+                        serde_json::from_str(&val_decoded).unwrap_or(Value::String(val_decoded))
+                    }
                     _ => Value::String(val_decoded),
                 };
 

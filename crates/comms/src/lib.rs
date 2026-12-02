@@ -1,6 +1,6 @@
 #![no_std]
 
-use heapless::spsc::{Queue, Consumer, Producer};
+use heapless::spsc::{Consumer, Producer, Queue};
 use portable_atomic::{AtomicBool, Ordering};
 
 pub enum Message {
@@ -25,7 +25,10 @@ impl<const N: usize> MessageBus<N> {
         let (producer, consumer) = self.queue.split();
         (
             MessageProducer { producer },
-            MessageConsumer { consumer, subscribed: AtomicBool::new(true) },
+            MessageConsumer {
+                consumer,
+                subscribed: AtomicBool::new(true),
+            },
         )
     }
 }

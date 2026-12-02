@@ -1,5 +1,5 @@
-use dioxus::prelude::*;
 use crate::ui::*;
+use dioxus::prelude::*;
 
 #[derive(Clone, PartialEq, Debug)]
 pub struct TerminalLine {
@@ -18,13 +18,45 @@ pub struct ConsoleProps {
 #[component]
 pub fn ConsoleView(props: ConsoleProps) -> Element {
     let mut command_input = use_signal(String::new);
-    let mut lines = use_signal(|| vec![
-        TerminalLine { id: 1, timestamp: "19:04:12".to_string(), text: "Klipper state: Ready".to_string(), is_command: false, is_error: false },
-        TerminalLine { id: 2, timestamp: "19:04:15".to_string(), text: "G28".to_string(), is_command: true, is_error: false },
-        TerminalLine { id: 3, timestamp: "19:04:18".to_string(), text: "Homing X Y Z axes completed in 3.42s".to_string(), is_command: false, is_error: false },
-        TerminalLine { id: 4, timestamp: "19:05:01".to_string(), text: "M105".to_string(), is_command: true, is_error: false },
-        TerminalLine { id: 5, timestamp: "19:05:01".to_string(), text: "ok T:215.0 /220.0 B:60.0 /60.0 @:45 B@:0".to_string(), is_command: false, is_error: false },
-    ]);
+    let mut lines = use_signal(|| {
+        vec![
+            TerminalLine {
+                id: 1,
+                timestamp: "19:04:12".to_string(),
+                text: "Klipper state: Ready".to_string(),
+                is_command: false,
+                is_error: false,
+            },
+            TerminalLine {
+                id: 2,
+                timestamp: "19:04:15".to_string(),
+                text: "G28".to_string(),
+                is_command: true,
+                is_error: false,
+            },
+            TerminalLine {
+                id: 3,
+                timestamp: "19:04:18".to_string(),
+                text: "Homing X Y Z axes completed in 3.42s".to_string(),
+                is_command: false,
+                is_error: false,
+            },
+            TerminalLine {
+                id: 4,
+                timestamp: "19:05:01".to_string(),
+                text: "M105".to_string(),
+                is_command: true,
+                is_error: false,
+            },
+            TerminalLine {
+                id: 5,
+                timestamp: "19:05:01".to_string(),
+                text: "ok T:215.0 /220.0 B:60.0 /60.0 @:45 B@:0".to_string(),
+                is_command: false,
+                is_error: false,
+            },
+        ]
+    });
 
     let mut send_cmd = move || {
         let cmd = command_input.read().trim().to_string();
@@ -41,7 +73,6 @@ pub fn ConsoleView(props: ConsoleProps) -> Element {
             command_input.set(String::new());
         }
     };
-
 
     rsx! {
         div {

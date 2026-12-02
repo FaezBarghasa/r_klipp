@@ -1,8 +1,8 @@
+use float_cmp::approx_eq;
 use thermal::filter::{Filter, LowPassFilter, MovingAverageFilter};
 use thermal::pid::Pid;
 use thermal::safety::{HeaterSafety, SafetyLimits, ThermalState};
 use thermal::thermistor::{SteinhartHart, Thermistor};
-use float_cmp::approx_eq;
 
 #[test]
 fn test_low_pass_filter() {
@@ -44,7 +44,11 @@ fn test_thermistor_conversion_ntc_100k_b3950() {
     let adc_at_25c = 3911.17;
     let temp_k_25 = sh.adc_to_temperature(adc_at_25c);
     let temp_c_25 = temp_k_25 - 273.15;
-    assert!(approx_eq!(f64, temp_c_25, 25.0, epsilon = 0.1), "Temp @ 25C was {:.2}", temp_c_25);
+    assert!(
+        approx_eq!(f64, temp_c_25, 25.0, epsilon = 0.1),
+        "Temp @ 25C was {:.2}",
+        temp_c_25
+    );
 
     // Test case 2: 200°C
     // At 200°C, the resistance is ~332.9 Ohm.
@@ -52,9 +56,12 @@ fn test_thermistor_conversion_ntc_100k_b3950() {
     let adc_at_200c = 270.9;
     let temp_k_200 = sh.adc_to_temperature(adc_at_200c);
     let temp_c_200 = temp_k_200 - 273.15;
-    assert!(approx_eq!(f64, temp_c_200, 200.0, epsilon = 0.1), "Temp @ 200C was {:.2}", temp_c_200);
+    assert!(
+        approx_eq!(f64, temp_c_200, 200.0, epsilon = 0.1),
+        "Temp @ 200C was {:.2}",
+        temp_c_200
+    );
 }
-
 
 #[test]
 fn test_pid_stability() {
@@ -73,9 +80,13 @@ fn test_pid_stability() {
     }
 
     // After 100s, it should be close to the setpoint
-    assert!(approx_eq!(f64, temp, setpoint, epsilon = 2.0), "Final temp {} was not close to setpoint {}", temp, setpoint);
+    assert!(
+        approx_eq!(f64, temp, setpoint, epsilon = 2.0),
+        "Final temp {} was not close to setpoint {}",
+        temp,
+        setpoint
+    );
 }
-
 
 #[test]
 fn test_safety_max_temp() {
@@ -89,7 +100,6 @@ fn test_safety_max_temp() {
     let state = safety.update(1.0, 285.0, 200.0, true);
     assert_eq!(state, ThermalState::Shutdown);
 }
-
 
 #[test]
 fn test_safety_thermal_runaway() {
@@ -122,4 +132,3 @@ fn test_safety_thermal_runaway_ok() {
     let state = safety.update(15.0, 35.0, 200.0, true);
     assert_eq!(state, ThermalState::Ok);
 }
-

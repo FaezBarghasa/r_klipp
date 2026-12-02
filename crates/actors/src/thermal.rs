@@ -1,6 +1,6 @@
+use comms::Message;
 use hal::adc::Adc;
 use hal::pwm::Pwm;
-use comms::Message;
 
 pub struct ThermalActor<ADC, PWM>
 where

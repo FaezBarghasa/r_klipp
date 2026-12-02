@@ -52,7 +52,11 @@ impl SimHost {
 
     /// Runs a host binary as an external process.
     #[instrument(skip(self))]
-    pub async fn run_external_host(&mut self, host_binary_path: &str, gcode_file: &str) -> Result<()> {
+    pub async fn run_external_host(
+        &mut self,
+        host_binary_path: &str,
+        gcode_file: &str,
+    ) -> Result<()> {
         info!(binary = %host_binary_path, "Running external host process");
 
         let mut command = tokio::process::Command::new(host_binary_path);
@@ -78,7 +82,11 @@ impl SimHost {
     #[instrument(skip(self, host_logic))]
     pub async fn run_in_process<F>(&mut self, host_logic: F) -> Result<()>
     where
-        F: FnOnce(tokio::io::BufReader<tokio::io::ReadHalf<tokio::net::UnixStream>>, tokio::io::WriteHalf<tokio::net::UnixStream>) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<()>> + Send>>,
+        F: FnOnce(
+            tokio::io::BufReader<tokio::io::ReadHalf<tokio::net::UnixStream>>,
+            tokio::io::WriteHalf<tokio::net::UnixStream>,
+        )
+            -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<()>> + Send>>,
     {
         info!("Connecting to SimMcu for in-process simulation...");
         let stream = UnixStream::connect(&self.socket_path).await?;

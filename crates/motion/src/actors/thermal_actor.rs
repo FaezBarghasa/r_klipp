@@ -1,12 +1,14 @@
 #![no_std]
 
-use crate::smart_controller::{SmartController, ControlMode};
+use crate::smart_controller::{ControlMode, SmartController};
 use crate::tuner_trait::TuningDomain;
 
 // Dummy structs for IPC
 pub struct SensorQueue;
 impl SensorQueue {
-    pub fn read(&self) -> f32 { 0.0 }
+    pub fn read(&self) -> f32 {
+        0.0
+    }
 }
 pub struct ActuatorQueue;
 impl ActuatorQueue {
@@ -14,12 +16,13 @@ impl ActuatorQueue {
 }
 pub struct CommandQueue;
 impl CommandQueue {
-    pub fn read(&self) -> Option<AutoTuneCommand> { None }
+    pub fn read(&self) -> Option<AutoTuneCommand> {
+        None
+    }
 }
 pub struct AutoTuneCommand {
     pub target: f32,
 }
-
 
 pub struct ThermalActor {
     smart_controller: SmartController,

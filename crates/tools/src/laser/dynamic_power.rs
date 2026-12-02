@@ -1,4 +1,3 @@
-
 pub struct DynamicLaserPower {
     commanded_power: f32,
     commanded_feedrate: f32,

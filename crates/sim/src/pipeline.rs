@@ -1,11 +1,11 @@
 //! End-to-end G-Code Ingestion and Motion Execution Simulation Pipeline.
 
 use crate::hal::MockHal;
-use parser::stream::GcodeLineParser;
-use parser::ast::AstNode;
+use anyhow::Result;
 use motion::lookahead::LookaheadQueue;
 use motion::trapezoidal::TrapezoidalProfile;
-use anyhow::Result;
+use parser::ast::AstNode;
+use parser::stream::GcodeLineParser;
 
 #[derive(Debug, Clone, Default)]
 pub struct TrajectoryPoint {
@@ -44,7 +44,7 @@ impl SimulationPipeline {
             parser: GcodeLineParser::new(),
             lookahead: LookaheadQueue::new(junction_deviation),
             current_pos: [0.0, 0.0, 0.0],
-            feedrate: 60.0, // Default 60mm/s
+            feedrate: 60.0,    // Default 60mm/s
             max_accel: 3000.0, // Default 3000mm/s^2
             steps_per_mm,
             timer_freq_hz,
@@ -64,7 +64,12 @@ impl SimulationPipeline {
 
             if let Ok(Some(node)) = self.parser.parse_line(line) {
                 match node {
-                    AstNode::RapidMove { x, y, z, feedrate, .. } | AstNode::LinearMove { x, y, z, feedrate, .. } => {
+                    AstNode::RapidMove {
+                        x, y, z, feedrate, ..
+                    }
+                    | AstNode::LinearMove {
+                        x, y, z, feedrate, ..
+                    } => {
                         if let Some(f) = feedrate {
                             self.feedrate = (f / 60.0) as f64; // G-Code F is mm/min, convert to mm/s
                         }
@@ -75,13 +80,24 @@ impl SimulationPipeline {
                             z.map(|v| v as f64).unwrap_or(self.current_pos[2]),
                         ];
 
-                        let _ = self.lookahead.push_move(self.current_pos, target, self.feedrate, self.max_accel);
+                        let _ = self.lookahead.push_move(
+                            self.current_pos,
+                            target,
+                            self.feedrate,
+                            self.max_accel,
+                        );
                         self.current_pos = target;
                     }
                     AstNode::Home { x, y, z } => {
-                        if x { self.current_pos[0] = 0.0; }
-                        if y { self.current_pos[1] = 0.0; }
-                        if z { self.current_pos[2] = 0.0; }
+                        if x {
+                            self.current_pos[0] = 0.0;
+                        }
+                        if y {
+                            self.current_pos[1] = 0.0;
+                        }
+                        if z {
+                            self.current_pos[2] = 0.0;
+                        }
                     }
                     _ => {}
                 }
@@ -96,7 +112,8 @@ impl SimulationPipeline {
             let move_duration = profile.total_time;
 
             // Generate step intervals into MockHal
-            let step_intervals = profile.compute_step_intervals(self.steps_per_mm, self.timer_freq_hz);
+            let step_intervals =
+                profile.compute_step_intervals(self.steps_per_mm, self.timer_freq_hz);
             for interval in &step_intervals {
                 self.hal.advance_ticks(*interval as u64);
                 self.hal.step_pulse(0, true);
@@ -112,10 +129,17 @@ impl SimulationPipeline {
                 let a = profile.acceleration_at(rel_t);
 
                 // Direction scaling
-                let dir_fraction = if profile.distance > 1e-9 { s_dist / profile.distance } else { 0.0 };
-                let pt_x = current_toolhead[0] + dir_fraction * (self.current_pos[0] - current_toolhead[0]);
-                let pt_y = current_toolhead[1] + dir_fraction * (self.current_pos[1] - current_toolhead[1]);
-                let pt_z = current_toolhead[2] + dir_fraction * (self.current_pos[2] - current_toolhead[2]);
+                let dir_fraction = if profile.distance > 1e-9 {
+                    s_dist / profile.distance
+                } else {
+                    0.0
+                };
+                let pt_x = current_toolhead[0]
+                    + dir_fraction * (self.current_pos[0] - current_toolhead[0]);
+                let pt_y = current_toolhead[1]
+                    + dir_fraction * (self.current_pos[1] - current_toolhead[1]);
+                let pt_z = current_toolhead[2]
+                    + dir_fraction * (self.current_pos[2] - current_toolhead[2]);
 
                 report.trajectory.push(TrajectoryPoint {
                     time_s: t_abs,

@@ -29,7 +29,7 @@ impl Pid {
         }
         let error = self.setpoint - measurement;
         self.integral += error * dt;
-        
+
         let p = self.kp * error;
         let i = self.ki * self.integral;
         let d = -self.kd * (measurement - self.prev_error) / dt;

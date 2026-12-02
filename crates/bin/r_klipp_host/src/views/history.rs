@@ -1,5 +1,5 @@
-use dioxus::prelude::*;
 use crate::ui::*;
+use dioxus::prelude::*;
 
 #[derive(Clone, PartialEq, Debug)]
 pub struct HistoryRecord {
@@ -21,18 +21,65 @@ pub struct MaintenanceTask {
 
 #[component]
 pub fn HistoryView() -> Element {
-    let records = use_signal(|| vec![
-        HistoryRecord { id: 101, filename: "Voron_Cube_V2.gcode".to_string(), date: "2026-08-26 14:10".to_string(), duration: "48m 20s".to_string(), filament_used_m: 12.8, status: "Completed".to_string() },
-        HistoryRecord { id: 102, filename: "Benchy_HighSpeed.gcode".to_string(), date: "2026-08-25 18:22".to_string(), duration: "32m 10s".to_string(), filament_used_m: 18.2, status: "Completed".to_string() },
-        HistoryRecord { id: 103, filename: "Fan_Duct_5015.gcode".to_string(), date: "2026-08-24 11:05".to_string(), duration: "1h 14m".to_string(), filament_used_m: 24.5, status: "Completed".to_string() },
-        HistoryRecord { id: 104, filename: "Failed_Spool_Runout.gcode".to_string(), date: "2026-08-23 09:40".to_string(), duration: "2h 45m".to_string(), filament_used_m: 54.1, status: "Interrupted".to_string() },
-    ]);
+    let records = use_signal(|| {
+        vec![
+            HistoryRecord {
+                id: 101,
+                filename: "Voron_Cube_V2.gcode".to_string(),
+                date: "2026-08-26 14:10".to_string(),
+                duration: "48m 20s".to_string(),
+                filament_used_m: 12.8,
+                status: "Completed".to_string(),
+            },
+            HistoryRecord {
+                id: 102,
+                filename: "Benchy_HighSpeed.gcode".to_string(),
+                date: "2026-08-25 18:22".to_string(),
+                duration: "32m 10s".to_string(),
+                filament_used_m: 18.2,
+                status: "Completed".to_string(),
+            },
+            HistoryRecord {
+                id: 103,
+                filename: "Fan_Duct_5015.gcode".to_string(),
+                date: "2026-08-24 11:05".to_string(),
+                duration: "1h 14m".to_string(),
+                filament_used_m: 24.5,
+                status: "Completed".to_string(),
+            },
+            HistoryRecord {
+                id: 104,
+                filename: "Failed_Spool_Runout.gcode".to_string(),
+                date: "2026-08-23 09:40".to_string(),
+                duration: "2h 45m".to_string(),
+                filament_used_m: 54.1,
+                status: "Interrupted".to_string(),
+            },
+        ]
+    });
 
-    let maintenance = use_signal(|| vec![
-        MaintenanceTask { name: "Linear Rails Lubrication".to_string(), current_hours: 84.0, max_hours: 100.0, icon: "🛢️".to_string() },
-        MaintenanceTask { name: "Check Gates & Belt Tension".to_string(), current_hours: 140.0, max_hours: 250.0, icon: "📏".to_string() },
-        MaintenanceTask { name: "Clean Extruder Drive Gears".to_string(), current_hours: 45.0, max_hours: 150.0, icon: "⚙️".to_string() },
-    ]);
+    let maintenance = use_signal(|| {
+        vec![
+            MaintenanceTask {
+                name: "Linear Rails Lubrication".to_string(),
+                current_hours: 84.0,
+                max_hours: 100.0,
+                icon: "🛢️".to_string(),
+            },
+            MaintenanceTask {
+                name: "Check Gates & Belt Tension".to_string(),
+                current_hours: 140.0,
+                max_hours: 250.0,
+                icon: "📏".to_string(),
+            },
+            MaintenanceTask {
+                name: "Clean Extruder Drive Gears".to_string(),
+                current_hours: 45.0,
+                max_hours: 150.0,
+                icon: "⚙️".to_string(),
+            },
+        ]
+    });
 
     rsx! {
         div {

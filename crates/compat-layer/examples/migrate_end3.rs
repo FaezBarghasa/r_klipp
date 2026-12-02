@@ -12,7 +12,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "Error: Could not find sample config at '{}'.",
             config_path.display()
         );
-        eprintln!("Please run this example from the crate's root directory via `cargo run --example migrate_end3`.");
+        eprintln!(
+            "Please run this example from the crate's root directory via `cargo run --example migrate_end3`."
+        );
         return Ok(());
     }
 

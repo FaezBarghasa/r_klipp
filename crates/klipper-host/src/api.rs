@@ -17,10 +17,10 @@
 //! can connect to the `/ws` endpoint to receive these updates. The server also sends
 //! periodic heartbeats to keep the connection alive.
 
-use crate::gcode::{parse_gcode, GCode};
+use crate::gcode::{GCode, parse_gcode};
 use crate::state::PrinterState;
 use actix::prelude::*;
-use actix_web::{get, post, web, App, Error, HttpRequest, HttpResponse, HttpServer, Responder};
+use actix_web::{App, Error, HttpRequest, HttpResponse, HttpServer, Responder, get, post, web};
 use actix_web_actors::ws;
 use parking_lot::Mutex;
 use std::sync::Arc;
@@ -159,7 +159,7 @@ pub fn start_api_server(port: u16, app_state: AppState) -> std::io::Result<actix
             .service(send_gcode)
             .route("/ws", web::get().to(websocket_handler))
     })
-        .bind(("0.0.0.0", port))?
-        .run();
+    .bind(("0.0.0.0", port))?
+    .run();
     Ok(server)
 }

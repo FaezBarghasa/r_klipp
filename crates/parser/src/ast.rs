@@ -60,7 +60,10 @@ pub enum AstNode<'a> {
 }
 
 /// Parses a tokenized slice into an `AstNode`.
-pub fn parse_tokens<'a>(tokens: &[Token<'a>], state: &mut ModalState) -> Result<Option<AstNode<'a>>, ()> {
+pub fn parse_tokens<'a>(
+    tokens: &[Token<'a>],
+    state: &mut ModalState,
+) -> Result<Option<AstNode<'a>>, ()> {
     if tokens.is_empty() {
         return Ok(None);
     }
@@ -104,7 +107,14 @@ pub fn parse_tokens<'a>(tokens: &[Token<'a>], state: &mut ModalState) -> Result<
     }
 
     // Pure comment line
-    if g_code.is_none() && m_code.is_none() && t_code.is_none() && x.is_none() && y.is_none() && z.is_none() && e.is_none() {
+    if g_code.is_none()
+        && m_code.is_none()
+        && t_code.is_none()
+        && x.is_none()
+        && y.is_none()
+        && z.is_none()
+        && e.is_none()
+    {
         if let Some(text) = comment_text {
             return Ok(Some(AstNode::Comment(text)));
         }
@@ -117,10 +127,40 @@ pub fn parse_tokens<'a>(tokens: &[Token<'a>], state: &mut ModalState) -> Result<
 
     if let Some(g) = g_code {
         match g {
-            0 => Ok(Some(AstNode::RapidMove { x, y, z, e, feedrate })),
-            1 => Ok(Some(AstNode::LinearMove { x, y, z, e, feedrate })),
-            2 => Ok(Some(AstNode::ArcMove { clockwise: true, x, y, z, i: i_offset, j: j_offset, r: r_radius, feedrate })),
-            3 => Ok(Some(AstNode::ArcMove { clockwise: false, x, y, z, i: i_offset, j: j_offset, r: r_radius, feedrate })),
+            0 => Ok(Some(AstNode::RapidMove {
+                x,
+                y,
+                z,
+                e,
+                feedrate,
+            })),
+            1 => Ok(Some(AstNode::LinearMove {
+                x,
+                y,
+                z,
+                e,
+                feedrate,
+            })),
+            2 => Ok(Some(AstNode::ArcMove {
+                clockwise: true,
+                x,
+                y,
+                z,
+                i: i_offset,
+                j: j_offset,
+                r: r_radius,
+                feedrate,
+            })),
+            3 => Ok(Some(AstNode::ArcMove {
+                clockwise: false,
+                x,
+                y,
+                z,
+                i: i_offset,
+                j: j_offset,
+                r: r_radius,
+                feedrate,
+            })),
             4 => {
                 let dwell_time = p_val.or(s_val.map(|s| s * 1000.0)).unwrap_or(0.0);
                 Ok(Some(AstNode::Dwell(dwell_time)))
@@ -146,10 +186,22 @@ pub fn parse_tokens<'a>(tokens: &[Token<'a>], state: &mut ModalState) -> Result<
         }
     } else if let Some(m) = m_code {
         match m {
-            104 => Ok(Some(AstNode::SetHotendTemp { temp: s_val.unwrap_or(0.0), wait: false })),
-            109 => Ok(Some(AstNode::SetHotendTemp { temp: s_val.unwrap_or(0.0), wait: true })),
-            140 => Ok(Some(AstNode::SetBedTemp { temp: s_val.unwrap_or(0.0), wait: false })),
-            190 => Ok(Some(AstNode::SetBedTemp { temp: s_val.unwrap_or(0.0), wait: true })),
+            104 => Ok(Some(AstNode::SetHotendTemp {
+                temp: s_val.unwrap_or(0.0),
+                wait: false,
+            })),
+            109 => Ok(Some(AstNode::SetHotendTemp {
+                temp: s_val.unwrap_or(0.0),
+                wait: true,
+            })),
+            140 => Ok(Some(AstNode::SetBedTemp {
+                temp: s_val.unwrap_or(0.0),
+                wait: false,
+            })),
+            190 => Ok(Some(AstNode::SetBedTemp {
+                temp: s_val.unwrap_or(0.0),
+                wait: true,
+            })),
             106 => Ok(Some(AstNode::SetFanSpeed(s_val.unwrap_or(255.0)))),
             107 => Ok(Some(AstNode::FanOff)),
             112 => Ok(Some(AstNode::EmergencyStop)),
@@ -157,7 +209,13 @@ pub fn parse_tokens<'a>(tokens: &[Token<'a>], state: &mut ModalState) -> Result<
         }
     } else if x.is_some() || y.is_some() || z.is_some() || e.is_some() {
         // Modal linear move
-        Ok(Some(AstNode::LinearMove { x, y, z, e, feedrate }))
+        Ok(Some(AstNode::LinearMove {
+            x,
+            y,
+            z,
+            e,
+            feedrate,
+        }))
     } else {
         Ok(None)
     }

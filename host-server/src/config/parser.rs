@@ -1,4 +1,4 @@
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use std::collections::HashMap;
 
 pub type IniSection = HashMap<String, String>;
@@ -103,7 +103,10 @@ enable_object_processing: False
         assert_eq!(server.get("host").unwrap(), "0.0.0.0");
         assert_eq!(server.get("port").unwrap(), "7125");
         assert_eq!(server.get("enable_debug_logging").unwrap(), "True");
-        assert_eq!(server.get("CaseSensitiveKey").unwrap(), "ValueWithPreservedCase");
+        assert_eq!(
+            server.get("CaseSensitiveKey").unwrap(),
+            "ValueWithPreservedCase"
+        );
 
         let fm = &parsed["file_manager"];
         assert_eq!(fm.get("enable_object_processing").unwrap(), "False");

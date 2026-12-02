@@ -2,7 +2,7 @@
 
 use crate::errors::MigrationError;
 use crate::models::*;
-use crate::parser::{parse_ini, ParsedConfig};
+use crate::parser::{ParsedConfig, parse_ini};
 use std::collections::HashMap;
 
 /// A report containing warnings or other notes from the migration process.
@@ -176,11 +176,11 @@ where
     T::Err: std::fmt::Display,
 {
     let value_str = get_required(section_data, key, section_name)?;
-    value_str.parse::<T>().map_err(|e| {
-        MigrationError::InvalidValue {
+    value_str
+        .parse::<T>()
+        .map_err(|e| MigrationError::InvalidValue {
             section: section_name.to_string(),
             key: key.to_string(),
             message: e.to_string(),
-        }
-    })
+        })
 }

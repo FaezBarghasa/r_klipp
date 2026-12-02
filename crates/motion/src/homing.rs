@@ -11,15 +11,25 @@ pub enum HomingError {
 impl core::fmt::Display for HomingError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
-            Self::OvershootExceeded => write!(f, "Homing velocity exceeds overshoot safety limits. Deceleration distance too large."),
-            Self::InvalidAcceleration => write!(f, "Kinematic limits specify zero or negative max acceleration, which is invalid."),
-            Self::InvalidVelocity => write!(f, "Homing velocity is NaN or infinite, violating deterministic bounds."),
-            Self::VelocityExceedsLimit => write!(f, "Homing velocity exceeds the configured maximum kinematic velocity."),
+            Self::OvershootExceeded => write!(
+                f,
+                "Homing velocity exceeds overshoot safety limits. Deceleration distance too large."
+            ),
+            Self::InvalidAcceleration => write!(
+                f,
+                "Kinematic limits specify zero or negative max acceleration, which is invalid."
+            ),
+            Self::InvalidVelocity => write!(
+                f,
+                "Homing velocity is NaN or infinite, violating deterministic bounds."
+            ),
+            Self::VelocityExceedsLimit => write!(
+                f,
+                "Homing velocity exceeds the configured maximum kinematic velocity."
+            ),
         }
     }
 }
-
-
 
 pub struct SafeHomingPlanner {
     /// Kinematic boundaries for homing motion
@@ -32,7 +42,7 @@ pub struct SafeHomingPlanner {
 impl SafeHomingPlanner {
     pub fn new(limits: KinematicLimits, max_overshoot_distance: f64) -> Self {
         let overshoot = max_overshoot_distance.max(0.0);
-        
+
         // Analytical stopping distance accounting for deceleration ramp-up time:
         // t_ramp = a_max / j_max
         // d_decel = (v^2) / (2 * a_max) + v * (a_max / (2 * j_max))
@@ -41,7 +51,7 @@ impl SafeHomingPlanner {
             let a = limits.max_accel;
             let j = limits.max_jerk.max(1.0);
             let ramp_time = a / j;
-            
+
             // Quadratic root for v: v^2 / (2a) + v * (ramp_time/2) - overshoot = 0
             // v = (-ramp_time/2 + sqrt((ramp_time/2)^2 + 4 * (1/2a) * overshoot)) / (1/a)
             let b = ramp_time * 0.5;
@@ -113,7 +123,6 @@ impl SafeHomingPlanner {
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -130,10 +139,19 @@ mod tests {
 
     #[test]
     fn test_homing_error_variants() {
-        assert_eq!(HomingError::OvershootExceeded, HomingError::OvershootExceeded);
-        assert_eq!(HomingError::InvalidAcceleration, HomingError::InvalidAcceleration);
+        assert_eq!(
+            HomingError::OvershootExceeded,
+            HomingError::OvershootExceeded
+        );
+        assert_eq!(
+            HomingError::InvalidAcceleration,
+            HomingError::InvalidAcceleration
+        );
         assert_eq!(HomingError::InvalidVelocity, HomingError::InvalidVelocity);
-        assert_eq!(HomingError::VelocityExceedsLimit, HomingError::VelocityExceedsLimit);
+        assert_eq!(
+            HomingError::VelocityExceedsLimit,
+            HomingError::VelocityExceedsLimit
+        );
     }
 
     #[test]
@@ -200,7 +218,7 @@ mod tests {
         // Zero acceleration case
         let limits = mock_limits(20.0, 0.0);
         let planner = SafeHomingPlanner::new(limits, 1.0);
-        
+
         assert_eq!(
             planner.validate_homing_move(5.0),
             Err(HomingError::InvalidAcceleration)

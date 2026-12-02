@@ -105,7 +105,11 @@ impl<T: Transport> McuFirmware<T> {
         if clock_hz < 1_000_000 {
             return Err(McuError::ClockSpeedTooLow);
         }
-        Ok(Self { transport, mcu: None, clock_hz })
+        Ok(Self {
+            transport,
+            mcu: None,
+            clock_hz,
+        })
     }
 
     /// Creates a new `McuFirmware` instance based on a supported MCU's default configuration.
@@ -114,7 +118,11 @@ impl<T: Transport> McuFirmware<T> {
         if clock_hz < 1_000_000 {
             return Err(McuError::ClockSpeedTooLow);
         }
-        Ok(Self { transport, mcu: Some(mcu), clock_hz })
+        Ok(Self {
+            transport,
+            mcu: Some(mcu),
+            clock_hz,
+        })
     }
 
     pub fn write(&mut self, data: &[u8]) -> Result<usize, TransportError> {

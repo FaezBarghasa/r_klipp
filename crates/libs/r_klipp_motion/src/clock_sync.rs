@@ -54,7 +54,9 @@ mod tests {
 
     #[test]
     fn test_dpll_correction() {
-        let mut clock = MockClock { freq: RefCell::new(1_000_000) };
+        let mut clock = MockClock {
+            freq: RefCell::new(1_000_000),
+        };
         let mut dpll = Dpll::new(1_000_000, 0.1, 0.01);
 
         // Simulate host time being ahead

@@ -1,5 +1,5 @@
-use dioxus::prelude::*;
 use crate::ui::*;
+use dioxus::prelude::*;
 
 #[derive(Clone, PartialEq, Debug)]
 pub struct GCodeItem {
@@ -18,37 +18,41 @@ pub struct FilesViewProps {
 
 #[component]
 pub fn FilesView(props: FilesViewProps) -> Element {
-    let mut files = use_signal(|| vec![
-        GCodeItem {
-            name: "Voron_Cube_V2_PETG.gcode".to_string(),
-            size_mb: 2.4,
-            estimated_time: "48m 20s".to_string(),
-            filament_m: 12.8,
-            layer_height: 0.2,
-            modified_date: "2026-08-26 18:30".to_string(),
-        },
-        GCodeItem {
-            name: "Benchy_HighSpeed_PLA.gcode".to_string(),
-            size_mb: 4.8,
-            estimated_time: "32m 10s".to_string(),
-            filament_m: 18.2,
-            layer_height: 0.2,
-            modified_date: "2026-08-26 15:12".to_string(),
-        },
-        GCodeItem {
-            name: "StealthBurner_Front_Cover_ABS.gcode".to_string(),
-            size_mb: 8.1,
-            estimated_time: "2h 15m".to_string(),
-            filament_m: 45.6,
-            layer_height: 0.2,
-            modified_date: "2026-08-25 21:04".to_string(),
-        },
-    ]);
+    let mut files = use_signal(|| {
+        vec![
+            GCodeItem {
+                name: "Voron_Cube_V2_PETG.gcode".to_string(),
+                size_mb: 2.4,
+                estimated_time: "48m 20s".to_string(),
+                filament_m: 12.8,
+                layer_height: 0.2,
+                modified_date: "2026-08-26 18:30".to_string(),
+            },
+            GCodeItem {
+                name: "Benchy_HighSpeed_PLA.gcode".to_string(),
+                size_mb: 4.8,
+                estimated_time: "32m 10s".to_string(),
+                filament_m: 18.2,
+                layer_height: 0.2,
+                modified_date: "2026-08-26 15:12".to_string(),
+            },
+            GCodeItem {
+                name: "StealthBurner_Front_Cover_ABS.gcode".to_string(),
+                size_mb: 8.1,
+                estimated_time: "2h 15m".to_string(),
+                filament_m: 45.6,
+                layer_height: 0.2,
+                modified_date: "2026-08-25 21:04".to_string(),
+            },
+        ]
+    });
 
-    let mut queue = use_signal(|| vec![
-        "Benchy_HighSpeed_PLA.gcode".to_string(),
-        "StealthBurner_Front_Cover_ABS.gcode".to_string(),
-    ]);
+    let mut queue = use_signal(|| {
+        vec![
+            "Benchy_HighSpeed_PLA.gcode".to_string(),
+            "StealthBurner_Front_Cover_ABS.gcode".to_string(),
+        ]
+    });
 
     rsx! {
         div {

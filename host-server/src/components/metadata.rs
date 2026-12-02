@@ -100,11 +100,7 @@ impl MetadataParser {
             }
         }
 
-        if matched {
-            Some(total_secs)
-        } else {
-            None
-        }
+        if matched { Some(total_secs) } else { None }
     }
 
     /// Parse metadata from G-Code content (reads header and footer up to ~512KB).
@@ -131,7 +127,11 @@ impl MetadataParser {
         };
 
         let mut meta = GCodeMetadata {
-            filename: path.file_name().unwrap_or_default().to_string_lossy().to_string(),
+            filename: path
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .to_string(),
             size: file_len,
             modified: metadata
                 .modified()
@@ -228,7 +228,11 @@ impl MetadataParser {
                     base64_data.push_str(cleaned);
                 }
 
-                if !meta.thumbnails.iter().any(|t| t.width == width && t.height == height) {
+                if !meta
+                    .thumbnails
+                    .iter()
+                    .any(|t| t.width == width && t.height == height)
+                {
                     meta.thumbnails.push(Thumbnail {
                         width,
                         height,
@@ -276,13 +280,23 @@ G1 X100 Y100 E10
         assert_eq!(meta.thumbnails.len(), 1);
         assert_eq!(meta.thumbnails[0].width, 32);
         assert_eq!(meta.thumbnails[0].height, 32);
-        assert!(meta.thumbnails[0].data.contains("iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0"));
+        assert!(
+            meta.thumbnails[0]
+                .data
+                .contains("iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0")
+        );
     }
 
     #[test]
     fn test_prusa_slicer_time_and_filament_parsing() {
-        assert_eq!(MetadataParser::parse_duration_string("1d 2h 3m 4s"), Some(86400.0 + 7200.0 + 180.0 + 4.0));
-        assert_eq!(MetadataParser::parse_duration_string("2h 30m"), Some(7200.0 + 1800.0));
+        assert_eq!(
+            MetadataParser::parse_duration_string("1d 2h 3m 4s"),
+            Some(86400.0 + 7200.0 + 180.0 + 4.0)
+        );
+        assert_eq!(
+            MetadataParser::parse_duration_string("2h 30m"),
+            Some(7200.0 + 1800.0)
+        );
         assert_eq!(MetadataParser::parse_duration_string("45m"), Some(2700.0));
         assert_eq!(MetadataParser::parse_duration_string("120"), Some(120.0));
 

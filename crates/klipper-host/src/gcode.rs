@@ -152,4 +152,3 @@ impl GCodeDispatcher {
         Ok(())
     }
 }
-

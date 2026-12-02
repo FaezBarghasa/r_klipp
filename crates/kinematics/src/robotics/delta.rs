@@ -1,10 +1,10 @@
-use nalgebra::{Vector3, Matrix3};
-use libm::{sqrtf, powf, cosf, sinf, atanf};
+use libm::{atanf, cosf, powf, sinf, sqrtf};
+use nalgebra::{Matrix3, Vector3};
 
 const E: f32 = 100.0; // End effector side length
 const F: f32 = 200.0; // Base side length
 const RE: f32 = 150.0; // End effector arm length
-const RF: f32 = 50.0;  // Base arm length
+const RF: f32 = 50.0; // Base arm length
 
 pub struct Delta {
     // Geometric parameters
@@ -12,7 +12,10 @@ pub struct Delta {
 
 impl Delta {
     // Forward kinematics is complex and often not needed in the controller
-    pub fn forward_kinematics(&self, _joint_angles: &[f32; 3]) -> Result<Vector3<f32>, &'static str> {
+    pub fn forward_kinematics(
+        &self,
+        _joint_angles: &[f32; 3],
+    ) -> Result<Vector3<f32>, &'static str> {
         Err("Forward kinematics for Delta is non-trivial and not implemented here")
     }
 

@@ -1,16 +1,19 @@
 // File: crates/klipper-host/tests/protocol_compatibility.rs
 //! Integration test to verify basic protocol compatibility with a live Klipper host.
 
-use tokio::net::UnixStream;
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use std::time::Duration;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::UnixStream;
 
 const KLIPPER_SOCKET_PATH: &str = "/tmp/printer";
 
 #[tokio::test]
 #[ignore] // This test requires a live Klipper instance running.
 async fn test_connect_and_handshake_with_live_klipper() {
-    println!("Attempting to connect to Klipper at {}", KLIPPER_SOCKET_PATH);
+    println!(
+        "Attempting to connect to Klipper at {}",
+        KLIPPER_SOCKET_PATH
+    );
 
     let mut stream = match UnixStream::connect(KLIPPER_SOCKET_PATH).await {
         Ok(s) => s,
@@ -32,6 +35,8 @@ async fn test_connect_and_handshake_with_live_klipper() {
     let _ = stream.read_to_end(&mut response).await;
 
     println!("Received response ({} bytes)", response.len());
-    assert!(!response.is_empty(), "Should have received a response from Klipper");
+    assert!(
+        !response.is_empty(),
+        "Should have received a response from Klipper"
+    );
 }
-

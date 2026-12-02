@@ -1,6 +1,6 @@
-use dioxus::prelude::*;
 use crate::state::*;
 use crate::ui::*;
+use dioxus::prelude::*;
 
 #[derive(Props, Clone, PartialEq)]
 pub struct DashboardProps {

@@ -36,7 +36,7 @@ impl ZVConfig {
         }
         (-self.damping_ratio * core::f64::consts::PI
             / (1.0 - self.damping_ratio * self.damping_ratio).sqrt())
-            .exp()
+        .exp()
     }
 
     /// Compute the second‑pulse delay in microseconds.
@@ -67,7 +67,12 @@ impl InputShaper {
         let a1 = 1.0 / (1.0 + k);
         let a2 = k / (1.0 + k);
         let delay_us = config.second_pulse_delay_us();
-        InputShaper { config, a1, a2, delay_us }
+        InputShaper {
+            config,
+            a1,
+            a2,
+            delay_us,
+        }
     }
 
     /// Apply the shaper to a raw step interval.

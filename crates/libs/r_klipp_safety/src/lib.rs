@@ -18,7 +18,8 @@ impl BufferStarvationWatchdog {
         } else if buffer_fill_percent == 0 {
             WatchdogAction::JerkLimitedPause
         } else {
-            if buffer_fill_percent > 10 { // Hysteresis
+            if buffer_fill_percent > 10 {
+                // Hysteresis
                 self.deceleration_triggered = false;
             }
             WatchdogAction::None

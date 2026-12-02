@@ -1,7 +1,7 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use r_klipp_api::{LinkHealth, McuToHost};
-use postcard::to_vec;
+use criterion::{Criterion, black_box, criterion_group, criterion_main};
 use heapless::Vec;
+use postcard::to_vec;
+use r_klipp_api::{LinkHealth, McuToHost};
 
 fn benchmark_telemetry_serialization(c: &mut Criterion) {
     let telemetry = McuToHost::Telemetry {

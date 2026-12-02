@@ -72,18 +72,41 @@ fn main() {
 
     // Fans
     let fans = vec![
-        FanDevice { name: "Part Cooling Fan".into(), speed: 1.0, changeable: true },
-        FanDevice { name: "Chamber Exhaust Fan".into(), speed: 0.5, changeable: true },
+        FanDevice {
+            name: "Part Cooling Fan".into(),
+            speed: 1.0,
+            changeable: true,
+        },
+        FanDevice {
+            name: "Chamber Exhaust Fan".into(),
+            speed: 0.5,
+            changeable: true,
+        },
     ];
     app.set_fans(Rc::new(slint::VecModel::from(fans)).into());
 
     // Console
     let console = vec![
-        ConsoleLine { text: "r_klipp Slint UI v0.1.0 Ready".into(), is_input: false },
-        ConsoleLine { text: "G28 (Homing all axes)".into(), is_input: true },
-        ConsoleLine { text: "ok".into(), is_input: false },
-        ConsoleLine { text: "SDCARD_PRINT_FILE FILENAME=\"voron_cube_v2.gcode\"".into(), is_input: true },
-        ConsoleLine { text: "File opened: voron_cube_v2.gcode Size: 1245088".into(), is_input: false },
+        ConsoleLine {
+            text: "r_klipp Slint UI v0.1.0 Ready".into(),
+            is_input: false,
+        },
+        ConsoleLine {
+            text: "G28 (Homing all axes)".into(),
+            is_input: true,
+        },
+        ConsoleLine {
+            text: "ok".into(),
+            is_input: false,
+        },
+        ConsoleLine {
+            text: "SDCARD_PRINT_FILE FILENAME=\"voron_cube_v2.gcode\"".into(),
+            is_input: true,
+        },
+        ConsoleLine {
+            text: "File opened: voron_cube_v2.gcode Size: 1245088".into(),
+            is_input: false,
+        },
     ];
     app.set_console_lines(Rc::new(slint::VecModel::from(console)).into());
 

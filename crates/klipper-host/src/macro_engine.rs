@@ -1,7 +1,7 @@
-use rhai::{Dynamic, Engine, Scope, AST};
+use rhai::{AST, Dynamic, Engine, Scope};
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
 use std::sync::mpsc::Sender;
+use std::sync::{Arc, Mutex};
 
 /// A sandboxed interpreter for executing G-Code macros via Rhai.
 pub struct HostMacroEngine {
@@ -42,7 +42,7 @@ impl HostMacroEngine {
             .engine
             .compile(script)
             .map_err(|_| "Failed to compile macro script into AST")?;
-        
+
         self.asts.insert(name.to_string(), ast);
         Ok(())
     }
@@ -50,9 +50,9 @@ impl HostMacroEngine {
     /// Evaluates a pre-compiled macro AST within an isolated local scope.
     pub fn execute_macro(&self, name: &str, params: Vec<Dynamic>) -> Result<(), &'static str> {
         let ast = self.asts.get(name).ok_or("Macro not found")?;
-        
+
         let mut scope = Scope::new();
-        
+
         // Inject parameters dynamically into the isolated scope block
         for (index, param) in params.into_iter().enumerate() {
             scope.push(format!("param_{}", index), param);

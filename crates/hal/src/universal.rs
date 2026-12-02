@@ -30,7 +30,7 @@ pub trait DigitalOutput {
 
     fn set_state(&mut self, active: bool) -> Result<(), Self::Error>;
     fn is_active(&self) -> Result<bool, Self::Error>;
-    
+
     /// Schedules a pin state change at an exact future hardware timer tick timestamp (e.g. for vision synchronization).
     fn scheduled_set_state(&mut self, target_tick: u64, active: bool) -> Result<(), Self::Error> {
         let _ = target_tick;

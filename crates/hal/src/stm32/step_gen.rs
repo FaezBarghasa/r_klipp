@@ -1,5 +1,5 @@
-use crate::traits::StepTimer;
 use crate::dma_abstraction::DmaTransfer;
+use crate::traits::StepTimer;
 use embedded_hal::digital::ErrorType;
 
 pub struct Stm32StepTimer;
@@ -19,13 +19,17 @@ impl StepTimer for Stm32StepTimer {
     }
 }
 
-
 pub struct Stm32DmaTransfer {
     // Add fields for DMA channel
 }
 
 impl DmaTransfer for Stm32DmaTransfer {
-    async fn start(&mut self, src: *const u8, dst: *mut u8, len: usize) -> Result<(), crate::dma_abstraction::DmaError> {
+    async fn start(
+        &mut self,
+        src: *const u8,
+        dst: *mut u8,
+        len: usize,
+    ) -> Result<(), crate::dma_abstraction::DmaError> {
         // Implementation for starting DMA transfer
         Ok(())
     }

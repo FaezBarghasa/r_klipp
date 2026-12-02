@@ -1,5 +1,5 @@
-use hal::adc::Adc;
 use atomic_float::AtomicF32;
+use hal::adc::Adc;
 use std::sync::Arc;
 
 #[derive(Clone)]
@@ -15,7 +15,8 @@ impl VirtualAdcChannel {
     }
 
     pub fn set_value(&self, value: f32) {
-        self.value.store(value, std::sync::atomic::Ordering::Relaxed);
+        self.value
+            .store(value, std::sync::atomic::Ordering::Relaxed);
     }
 }
 

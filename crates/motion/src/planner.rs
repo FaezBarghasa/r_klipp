@@ -10,7 +10,6 @@
 
 use nalgebra::Vector3;
 
-
 /// Motion constraints supplied by the caller.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MotionConstraints {

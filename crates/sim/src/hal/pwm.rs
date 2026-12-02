@@ -1,5 +1,5 @@
-use hal::pwm::Pwm;
 use atomic_float::AtomicF32;
+use hal::pwm::Pwm;
 use std::sync::Arc;
 
 #[derive(Clone)]
@@ -38,13 +38,21 @@ impl Pwm for VirtualPwm {
     }
 
     async fn disable(&mut self, channel: Self::Channel) -> Result<(), Self::Error> {
-        channel.duty_cycle.store(0.0, std::sync::atomic::Ordering::Relaxed);
+        channel
+            .duty_cycle
+            .store(0.0, std::sync::atomic::Ordering::Relaxed);
         Ok(())
     }
 
-    async fn set_duty_cycle(&mut self, channel: Self::Channel, duty: u16) -> Result<(), Self::Error> {
+    async fn set_duty_cycle(
+        &mut self,
+        channel: Self::Channel,
+        duty: u16,
+    ) -> Result<(), Self::Error> {
         let duty_float = duty as f32 / self.max_duty as f32;
-        channel.duty_cycle.store(duty_float, std::sync::atomic::Ordering::Relaxed);
+        channel
+            .duty_cycle
+            .store(duty_float, std::sync::atomic::Ordering::Relaxed);
         Ok(())
     }
 

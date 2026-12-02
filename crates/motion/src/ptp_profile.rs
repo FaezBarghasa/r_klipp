@@ -1,4 +1,3 @@
-
 // This is a simplified S-curve generator for demonstration purposes.
 // A real implementation would be more complex and optimized.
 

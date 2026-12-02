@@ -48,7 +48,14 @@ impl PidController {
         self.derivative = 0.0;
     }
 
-    pub fn update(&mut self, setpoint: f32, measurement: f32, time: f32, velocity_cmd: f32, accel_cmd: f32) -> f32 {
+    pub fn update(
+        &mut self,
+        setpoint: f32,
+        measurement: f32,
+        time: f32,
+        velocity_cmd: f32,
+        accel_cmd: f32,
+    ) -> f32 {
         let dt = match self.previous_time {
             Some(prev) => time - prev,
             None => 0.0,
@@ -86,7 +93,8 @@ impl PidController {
 
         // Anti-windup logic
         let anti_windup_gain = 0.1; // Tunable gain
-        self.integral += self.gains.ki * error * dt + anti_windup_gain * (clamped_output - output) * dt;
+        self.integral +=
+            self.gains.ki * error * dt + anti_windup_gain * (clamped_output - output) * dt;
 
         self.previous_error = error;
 
@@ -101,7 +109,13 @@ mod tests {
 
     #[test]
     fn test_pid_dt_calculation() {
-        let gains = PidGains { kp: 1.0, ki: 0.1, kd: 0.01, kv: 0.0, ka: 0.0 };
+        let gains = PidGains {
+            kp: 1.0,
+            ki: 0.1,
+            kd: 0.01,
+            kv: 0.0,
+            ka: 0.0,
+        };
         let mut pid = PidController::new(gains, -100.0, 100.0);
 
         // First update, dt should be 0
@@ -117,7 +131,13 @@ mod tests {
 
     #[test]
     fn test_derivative_on_measurement_kick() {
-        let gains = PidGains { kp: 1.0, ki: 0.0, kd: 10.0, kv: 0.0, ka: 0.0 };
+        let gains = PidGains {
+            kp: 1.0,
+            ki: 0.0,
+            kd: 10.0,
+            kv: 0.0,
+            ka: 0.0,
+        };
         let mut pid = PidController::new(gains, -100.0, 100.0);
 
         // Initial state
@@ -133,7 +153,13 @@ mod tests {
 
     #[test]
     fn test_feed_forward() {
-        let gains = PidGains { kp: 0.0, ki: 0.0, kd: 0.0, kv: 1.5, ka: 0.5 };
+        let gains = PidGains {
+            kp: 0.0,
+            ki: 0.0,
+            kd: 0.0,
+            kv: 1.5,
+            ka: 0.5,
+        };
         let mut pid = PidController::new(gains, -100.0, 100.0);
 
         let output = pid.update(10.0, 10.0, 1.0, 10.0, 2.0);

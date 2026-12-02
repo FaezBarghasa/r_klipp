@@ -1,4 +1,4 @@
-use criterion::{criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, criterion_group, criterion_main};
 use mcu_drivers::stepper::{StepSegment, StepperController};
 
 fn bench_stepper_isr_wcet(c: &mut Criterion) {
@@ -17,10 +17,8 @@ fn bench_stepper_isr_wcet(c: &mut Criterion) {
     let mut arr: u32 = 0;
 
     c.bench_function("stepper_isr_wcet", |b| {
-        b.iter(|| {
-            unsafe {
-                controller.execute_next_step_isr(&mut bsrr as *mut u32, &mut arr as *mut u32);
-            }
+        b.iter(|| unsafe {
+            controller.execute_next_step_isr(&mut bsrr as *mut u32, &mut arr as *mut u32);
         })
     });
 }

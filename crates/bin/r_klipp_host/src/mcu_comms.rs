@@ -1,5 +1,5 @@
-use tokio::sync::mpsc;
 use r_klipp_api::HostToMcu;
+use tokio::sync::mpsc;
 
 pub struct Frame {
     pub payload: Vec<u8>,
@@ -40,8 +40,8 @@ pub async fn mcu_comms_actor(mut rx: mpsc::Receiver<HostToMcu>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tokio::sync::mpsc;
     use r_klipp_api::HostCommand;
+    use tokio::sync::mpsc;
 
     #[tokio::test]
     async fn test_mcu_comms_actor() {
@@ -49,7 +49,13 @@ mod tests {
         let actor_handle = tokio::spawn(mcu_comms_actor(rx));
 
         let waypoints = heapless::Vec::new();
-        let cmd = HostToMcu::new(1, HostCommand::BasicTrajectory { waypoints, max_jerk: 10.0 });
+        let cmd = HostToMcu::new(
+            1,
+            HostCommand::BasicTrajectory {
+                waypoints,
+                max_jerk: 10.0,
+            },
+        );
         tx.send(cmd).await.unwrap();
 
         drop(tx);

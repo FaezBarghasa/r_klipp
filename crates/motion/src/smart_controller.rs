@@ -1,6 +1,6 @@
+use crate::motion_tuner::MotionStepTuner;
 use crate::tuner_trait::{AutoTuner, TunerState, TuningDomain};
 use crate::upgraded_tuner::UpRelayAutotuner;
-use crate::motion_tuner::MotionStepTuner;
 
 /// The operational mode of the Smart Controller.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -23,7 +23,9 @@ pub struct SmartController {
     mode: ControlMode,
 
     // PID State (Unified for both domains)
-    kp: f32, ki: f32, kd: f32,
+    kp: f32,
+    ki: f32,
+    kd: f32,
     setpoint: f32,
     integral: f32,
     previous_error: f32,
@@ -47,14 +49,21 @@ impl SmartController {
         Self {
             domain,
             mode: ControlMode::Run,
-            kp: initial_kp, ki: initial_ki, kd: initial_kd,
+            kp: initial_kp,
+            ki: initial_ki,
+            kd: initial_kd,
             setpoint: 0.0,
             integral: 0.0,
             previous_error: 0.0,
             previous_time: 0.0,
             output_min: out_min,
             output_max: out_max,
-            temp_tuner: UpRelayAutotuner::new(0.0, 2.0, 100.0, crate::upgraded_tuner::TuneMode::Heating),
+            temp_tuner: UpRelayAutotuner::new(
+                0.0,
+                2.0,
+                100.0,
+                crate::upgraded_tuner::TuneMode::Heating,
+            ),
             motion_tuner: MotionStepTuner::new(100.0, 50.0), // Max accel, step size
         }
     }
@@ -68,7 +77,12 @@ impl SmartController {
 
         match self.domain {
             TuningDomain::Temperature => {
-                self.temp_tuner = UpRelayAutotuner::new(setpoint, 2.0, self.output_max, crate::upgraded_tuner::TuneMode::Heating);
+                self.temp_tuner = UpRelayAutotuner::new(
+                    setpoint,
+                    2.0,
+                    self.output_max,
+                    crate::upgraded_tuner::TuneMode::Heating,
+                );
             }
             TuningDomain::Motion => {
                 // For motion, the setpoint acts as the target velocity/position step
@@ -92,7 +106,9 @@ impl SmartController {
     /// Internal PID computation with domain-specific filtering.
     fn compute_pid(&mut self, measurement: f32, time: f32) -> f32 {
         let dt = time - self.previous_time;
-        if dt <= 0.0001 { return 0.0; } // Prevent division by zero
+        if dt <= 0.0001 {
+            return 0.0;
+        } // Prevent division by zero
 
         let error = self.setpoint - measurement;
 
@@ -101,8 +117,18 @@ impl SmartController {
 
         // Integral with Anti-Windup
         self.integral += error * dt;
-        let i_max = self.output_max / if self.ki.abs() > 0.0001 { self.ki } else { 0.0001 };
-        let i_min = self.output_min / if self.ki.abs() > 0.0001 { self.ki } else { 0.0001 };
+        let i_max = self.output_max
+            / if self.ki.abs() > 0.0001 {
+                self.ki
+            } else {
+                0.0001
+            };
+        let i_min = self.output_min
+            / if self.ki.abs() > 0.0001 {
+                self.ki
+            } else {
+                0.0001
+            };
 
         // Clamp integral based on domain (Temp only integrates positive, Motion can be negative)
         if self.domain == TuningDomain::Temperature {
@@ -121,10 +147,14 @@ impl SmartController {
         // Output Clamping & Anti-Windup Back-calculation
         if output > self.output_max {
             output = self.output_max;
-            if self.ki > 0.0 { self.integral -= error * dt; } // Prevent windup
+            if self.ki > 0.0 {
+                self.integral -= error * dt;
+            } // Prevent windup
         } else if output < self.output_min {
             output = self.output_min;
-            if self.ki > 0.0 { self.integral -= error * dt; }
+            if self.ki > 0.0 {
+                self.integral -= error * dt;
+            }
         }
 
         self.previous_error = measurement;
@@ -136,12 +166,8 @@ impl SmartController {
     /// Internal Auto-Tune computation.
     fn compute_tune(&mut self, measurement: f32, time: f32) -> f32 {
         let (state, excitation) = match self.domain {
-            TuningDomain::Temperature => {
-                self.temp_tuner.update(self.setpoint, measurement, time)
-            }
-            TuningDomain::Motion => {
-                self.motion_tuner.update(self.setpoint, measurement, time)
-            }
+            TuningDomain::Temperature => self.temp_tuner.update(self.setpoint, measurement, time),
+            TuningDomain::Motion => self.motion_tuner.update(self.setpoint, measurement, time),
         };
 
         // Check if tuning completed successfully
@@ -169,8 +195,17 @@ impl SmartController {
     }
 
     // --- Standard Setters ---
-    pub fn set_setpoint(&mut self, setpoint: f32) { self.setpoint = setpoint; }
-    pub fn set_output_limits(&mut self, min: f32, max: f32) { self.output_min = min; self.output_max = max; }
-    pub fn get_mode(&self) -> ControlMode { self.mode }
-    pub fn get_gains(&self) -> (f32, f32, f32) { (self.kp, self.ki, self.kd) }
+    pub fn set_setpoint(&mut self, setpoint: f32) {
+        self.setpoint = setpoint;
+    }
+    pub fn set_output_limits(&mut self, min: f32, max: f32) {
+        self.output_min = min;
+        self.output_max = max;
+    }
+    pub fn get_mode(&self) -> ControlMode {
+        self.mode
+    }
+    pub fn get_gains(&self) -> (f32, f32, f32) {
+        (self.kp, self.ki, self.kd)
+    }
 }

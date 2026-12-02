@@ -14,4 +14,3 @@ impl QuadratureEncoder for Stm32QuadratureEncoder {
         self.count = 0;
     }
 }
-

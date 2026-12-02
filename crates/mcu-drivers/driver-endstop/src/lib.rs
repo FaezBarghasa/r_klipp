@@ -5,8 +5,8 @@
 
 #![no_std]
 
-use embedded_hal::digital::InputPin;
 use core::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+use embedded_hal::digital::InputPin;
 
 /// Interrupt-safe endstop trigger registry (e.g. for EXTI line interrupts)
 pub struct ExtiEndstopManager {
@@ -27,9 +27,14 @@ impl ExtiEndstopManager {
     /// Called directly inside EXTI ISR. Executes in <100ns to flag limit hit.
     #[inline(always)]
     pub fn handle_exti_interrupt(&self, pin_index: u8, pin_is_high: bool) {
-        let is_triggered = if self.active_high { pin_is_high } else { !pin_is_high };
+        let is_triggered = if self.active_high {
+            pin_is_high
+        } else {
+            !pin_is_high
+        };
         if is_triggered && pin_index < 8 {
-            self.triggered_mask.fetch_or(1 << pin_index, Ordering::SeqCst);
+            self.triggered_mask
+                .fetch_or(1 << pin_index, Ordering::SeqCst);
         }
     }
 
@@ -49,7 +54,8 @@ impl ExtiEndstopManager {
 
     #[inline(always)]
     pub fn should_halt(&self) -> bool {
-        self.halt_steppers_on_trigger.load(Ordering::Relaxed) && self.triggered_mask.load(Ordering::Relaxed) != 0
+        self.halt_steppers_on_trigger.load(Ordering::Relaxed)
+            && self.triggered_mask.load(Ordering::Relaxed) != 0
     }
 }
 

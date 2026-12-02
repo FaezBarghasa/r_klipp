@@ -18,9 +18,8 @@
 //! command would be sent to the stepper task, while a set heater temperature command
 //! would be sent to the heater task.
 
-use embassy_stm32::peripherals::USART1;
 use embassy_stm32::gpio::AnyPin;
-
+use embassy_stm32::peripherals::USART1;
 
 /// The protocol bridge task.
 ///

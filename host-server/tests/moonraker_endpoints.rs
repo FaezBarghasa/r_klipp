@@ -1,8 +1,8 @@
-use actix_web::{test, web, App};
+use actix_web::{App, test, web};
 use std::sync::Arc;
-use tokio::sync::{broadcast, mpsc, RwLock};
+use tokio::sync::{RwLock, broadcast, mpsc};
 
-use host_server::api::{post_jsonrpc, AppState, MachineState};
+use host_server::api::{AppState, MachineState, post_jsonrpc};
 use host_server::components::FileManager;
 use host_server::config::parse_case_sensitive_ini;
 use host_server::db::Database;
@@ -69,7 +69,12 @@ async fn test_moonraker_jsonrpc_endpoint() {
     let resp = test::call_service(&app, req).await;
     let json_resp: serde_json::Value = test::read_body_json(resp).await;
     assert_eq!(json_resp["id"], 43);
-    assert!(json_resp["result"]["cpu_info"]["cpu_count"].as_u64().unwrap() > 0);
+    assert!(
+        json_resp["result"]["cpu_info"]["cpu_count"]
+            .as_u64()
+            .unwrap()
+            > 0
+    );
 
     // 3. Test machine.device_power.devices
     let req = test::TestRequest::post()
@@ -128,12 +133,26 @@ config_path: ~/printer_data/config
 "#;
     let parsed = parse_case_sensitive_ini(conf).expect("parse ini");
     assert_eq!(parsed["server"]["host"], "127.0.0.1");
-    assert_eq!(parsed["file_manager"]["config_path"], "~/printer_data/config");
+    assert_eq!(
+        parsed["file_manager"]["config_path"],
+        "~/printer_data/config"
+    );
 
     let fm = FileManager::new("/tmp/test_gcodes", "/tmp/test_config");
-    let safe_path = fm.sanitize_path(std::path::Path::new("/tmp/test_gcodes"), "test.gcode").unwrap();
-    assert_eq!(safe_path, std::path::PathBuf::from("/tmp/test_gcodes/test.gcode"));
+    let safe_path = fm
+        .sanitize_path(std::path::Path::new("/tmp/test_gcodes"), "test.gcode")
+        .unwrap();
+    assert_eq!(
+        safe_path,
+        std::path::PathBuf::from("/tmp/test_gcodes/test.gcode")
+    );
 
     // Traversal test
-    assert!(fm.sanitize_path(std::path::Path::new("/tmp/test_gcodes"), "../../../etc/passwd").is_err());
+    assert!(
+        fm.sanitize_path(
+            std::path::Path::new("/tmp/test_gcodes"),
+            "../../../etc/passwd"
+        )
+        .is_err()
+    );
 }

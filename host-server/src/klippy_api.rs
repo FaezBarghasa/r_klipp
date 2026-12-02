@@ -7,7 +7,7 @@
 use anyhow::Result;
 use log::{info, warn};
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::RwLock;
@@ -131,114 +131,147 @@ impl KlippyAPI {
     // -- Object Queries ------------------------------------------------------
 
     /// Query printer objects — equivalent to Klipper `objects/query`.
-    pub async fn query_objects(
-        &self,
-        objects: &Subscription,
-    ) -> Result<HashMap<String, Value>> {
+    pub async fn query_objects(&self, objects: &Subscription) -> Result<HashMap<String, Value>> {
         let ms = self.machine_state.read().await;
         let mut result = HashMap::new();
 
         for (obj_name, _fields) in objects {
             match obj_name.as_str() {
                 "extruder" => {
-                    result.insert(obj_name.clone(), json!({
-                        "temperature": ms.nozzle_temp,
-                        "target": ms.nozzle_target,
-                        "power": 0.0,
-                        "can_extrude": ms.nozzle_temp > 170.0,
-                        "pressure_advance": 0.0,
-                        "smooth_time": 0.04
-                    }));
+                    result.insert(
+                        obj_name.clone(),
+                        json!({
+                            "temperature": ms.nozzle_temp,
+                            "target": ms.nozzle_target,
+                            "power": 0.0,
+                            "can_extrude": ms.nozzle_temp > 170.0,
+                            "pressure_advance": 0.0,
+                            "smooth_time": 0.04
+                        }),
+                    );
                 }
                 "heater_bed" => {
-                    result.insert(obj_name.clone(), json!({
-                        "temperature": ms.bed_temp,
-                        "target": ms.bed_target,
-                        "power": 0.0
-                    }));
+                    result.insert(
+                        obj_name.clone(),
+                        json!({
+                            "temperature": ms.bed_temp,
+                            "target": ms.bed_target,
+                            "power": 0.0
+                        }),
+                    );
                 }
                 "toolhead" => {
-                    result.insert(obj_name.clone(), json!({
-                        "position": ms.toolhead.position,
-                        "max_velocity": ms.toolhead.max_velocity,
-                        "max_accel": ms.toolhead.max_accel,
-                        "homed_axes": ms.toolhead.homed_axes,
-                        "print_time": 0.0,
-                        "estimated_print_time": 0.0,
-                        "max_accel_to_decel": ms.toolhead.max_accel / 2.0,
-                        "square_corner_velocity": 5.0
-                    }));
+                    result.insert(
+                        obj_name.clone(),
+                        json!({
+                            "position": ms.toolhead.position,
+                            "max_velocity": ms.toolhead.max_velocity,
+                            "max_accel": ms.toolhead.max_accel,
+                            "homed_axes": ms.toolhead.homed_axes,
+                            "print_time": 0.0,
+                            "estimated_print_time": 0.0,
+                            "max_accel_to_decel": ms.toolhead.max_accel / 2.0,
+                            "square_corner_velocity": 5.0
+                        }),
+                    );
                 }
                 "print_stats" => {
-                    result.insert(obj_name.clone(), json!({
-                        "filename": ms.current_print_file,
-                        "total_duration": 0.0,
-                        "print_duration": 0.0,
-                        "filament_used": 0.0,
-                        "state": if ms.is_printing { "printing" } else { "standby" },
-                        "message": "",
-                        "info": { "total_layer": null, "current_layer": null }
-                    }));
+                    result.insert(
+                        obj_name.clone(),
+                        json!({
+                            "filename": ms.current_print_file,
+                            "total_duration": 0.0,
+                            "print_duration": 0.0,
+                            "filament_used": 0.0,
+                            "state": if ms.is_printing { "printing" } else { "standby" },
+                            "message": "",
+                            "info": { "total_layer": null, "current_layer": null }
+                        }),
+                    );
                 }
                 "fan" => {
-                    result.insert(obj_name.clone(), json!({
-                        "speed": 0.0,
-                        "rpm": null
-                    }));
+                    result.insert(
+                        obj_name.clone(),
+                        json!({
+                            "speed": 0.0,
+                            "rpm": null
+                        }),
+                    );
                 }
                 "display_status" => {
-                    result.insert(obj_name.clone(), json!({
-                        "progress": ms.print_progress,
-                        "message": ms.state_message
-                    }));
+                    result.insert(
+                        obj_name.clone(),
+                        json!({
+                            "progress": ms.print_progress,
+                            "message": ms.state_message
+                        }),
+                    );
                 }
                 "virtual_sdcard" => {
-                    result.insert(obj_name.clone(), json!({
-                        "file_path": ms.current_print_file,
-                        "progress": ms.print_progress,
-                        "is_active": ms.is_printing,
-                        "file_position": 0,
-                        "file_size": 0
-                    }));
+                    result.insert(
+                        obj_name.clone(),
+                        json!({
+                            "file_path": ms.current_print_file,
+                            "progress": ms.print_progress,
+                            "is_active": ms.is_printing,
+                            "file_position": 0,
+                            "file_size": 0
+                        }),
+                    );
                 }
                 "webhooks" => {
-                    result.insert(obj_name.clone(), json!({
-                        "state": if ms.is_printing { "printing" } else { "ready" },
-                        "state_message": ms.state_message
-                    }));
+                    result.insert(
+                        obj_name.clone(),
+                        json!({
+                            "state": if ms.is_printing { "printing" } else { "ready" },
+                            "state_message": ms.state_message
+                        }),
+                    );
                 }
                 "configfile" => {
-                    result.insert(obj_name.clone(), json!({
-                        "config": {},
-                        "settings": {},
-                        "save_config_pending": false,
-                        "save_config_pending_items": {}
-                    }));
+                    result.insert(
+                        obj_name.clone(),
+                        json!({
+                            "config": {},
+                            "settings": {},
+                            "save_config_pending": false,
+                            "save_config_pending_items": {}
+                        }),
+                    );
                 }
                 "gcode_move" => {
-                    result.insert(obj_name.clone(), json!({
-                        "speed": 0.0,
-                        "speed_factor": 1.0,
-                        "extrude_factor": 1.0,
-                        "absolute_coordinates": true,
-                        "absolute_extrude": true,
-                        "homing_origin": [0.0, 0.0, 0.0, 0.0],
-                        "position": ms.toolhead.position,
-                        "gcode_position": ms.toolhead.position
-                    }));
+                    result.insert(
+                        obj_name.clone(),
+                        json!({
+                            "speed": 0.0,
+                            "speed_factor": 1.0,
+                            "extrude_factor": 1.0,
+                            "absolute_coordinates": true,
+                            "absolute_extrude": true,
+                            "homing_origin": [0.0, 0.0, 0.0, 0.0],
+                            "position": ms.toolhead.position,
+                            "gcode_position": ms.toolhead.position
+                        }),
+                    );
                 }
                 "idle_timeout" => {
-                    result.insert(obj_name.clone(), json!({
-                        "state": "Ready",
-                        "printing_time": 0.0
-                    }));
+                    result.insert(
+                        obj_name.clone(),
+                        json!({
+                            "state": "Ready",
+                            "printing_time": 0.0
+                        }),
+                    );
                 }
                 "motion_report" => {
-                    result.insert(obj_name.clone(), json!({
-                        "live_position": ms.toolhead.position,
-                        "live_velocity": 0.0,
-                        "live_extruder_velocity": 0.0
-                    }));
+                    result.insert(
+                        obj_name.clone(),
+                        json!({
+                            "live_position": ms.toolhead.position,
+                            "live_velocity": 0.0,
+                            "live_extruder_velocity": 0.0
+                        }),
+                    );
                 }
                 _ => {
                     // Unknown objects get an empty map
@@ -303,10 +336,14 @@ impl KlippyAPI {
         let cmd = if axes.is_empty() || axes == "all" {
             "G28".to_string()
         } else {
-            format!("G28 {}", axes.to_uppercase().chars()
-                .map(|c| c.to_string())
-                .collect::<Vec<_>>()
-                .join(" "))
+            format!(
+                "G28 {}",
+                axes.to_uppercase()
+                    .chars()
+                    .map(|c| c.to_string())
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            )
         };
         self.run_gcode(&cmd).await?;
         Ok(())
@@ -357,7 +394,8 @@ impl KlippyAPI {
 
     /// Start an SD print.
     pub async fn start_print(&self, filename: &str) -> Result<()> {
-        self.run_gcode(&format!("SDCARD_PRINT_FILE FILENAME={}", filename)).await?;
+        self.run_gcode(&format!("SDCARD_PRINT_FILE FILENAME={}", filename))
+            .await?;
         Ok(())
     }
 
@@ -400,9 +438,18 @@ impl KlippyAPI {
     /// Query endstop status.
     pub async fn query_endstops(&self) -> Result<Vec<EndstopStatus>> {
         Ok(vec![
-            EndstopStatus { name: "x".into(), triggered: false },
-            EndstopStatus { name: "y".into(), triggered: false },
-            EndstopStatus { name: "z".into(), triggered: false },
+            EndstopStatus {
+                name: "x".into(),
+                triggered: false,
+            },
+            EndstopStatus {
+                name: "y".into(),
+                triggered: false,
+            },
+            EndstopStatus {
+                name: "z".into(),
+                triggered: false,
+            },
         ])
     }
 

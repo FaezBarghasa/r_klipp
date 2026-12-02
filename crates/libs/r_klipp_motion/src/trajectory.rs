@@ -1,4 +1,3 @@
-
 use nalgebra::Vector3;
 use r_klipp_api::{HostCommand, HostToMcu, Waypoint};
 
@@ -30,4 +29,3 @@ pub fn generate_coefficients(waypoints: &[Vector3<f32>]) -> Vec<HostToMcu> {
 
     coefficients
 }
-

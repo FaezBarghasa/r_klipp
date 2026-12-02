@@ -1,7 +1,7 @@
 //! Mock Hardware Abstraction Layer (HAL) for deterministic host-side simulation.
 
-use std::sync::{Arc, Mutex};
 use serde::{Deserialize, Serialize};
+use std::sync::{Arc, Mutex};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MockStepEvent {
@@ -97,7 +97,11 @@ impl MockHal {
 
     pub fn is_endstop_triggered(&self, index: usize) -> bool {
         let state = self.state.lock().unwrap();
-        state.endstops_triggered.get(index).copied().unwrap_or(false)
+        state
+            .endstops_triggered
+            .get(index)
+            .copied()
+            .unwrap_or(false)
     }
 
     pub fn recorded_steps(&self) -> Vec<MockStepEvent> {

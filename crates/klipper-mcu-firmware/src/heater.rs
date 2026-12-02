@@ -27,9 +27,9 @@ use crate::fixed_point::Fixed16_16;
 use crate::safety::SafetyMonitor;
 
 #[cfg(feature = "embassy-rt")]
-use embassy_stm32::timer::simple_pwm::SimplePwm;
-#[cfg(feature = "embassy-rt")]
 use embassy_stm32::timer::Channel;
+#[cfg(feature = "embassy-rt")]
+use embassy_stm32::timer::simple_pwm::SimplePwm;
 #[cfg(feature = "embassy-rt")]
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 #[cfg(feature = "embassy-rt")]
@@ -154,10 +154,17 @@ pub async fn heater_task(
     mut pwm: SimplePwm<'static, embassy_stm32::peripherals::TIM3>,
     channel: Channel,
     state: &'static HeaterSharedState,
-    safety: &'static Mutex<CriticalSectionRawMutex, SafetyMonitor<'static, embassy_stm32::peripherals::IWDG, 4, 4>>, // Assuming max 4 heaters/tasks
+    safety: &'static Mutex<
+        CriticalSectionRawMutex,
+        SafetyMonitor<'static, embassy_stm32::peripherals::IWDG, 4, 4>,
+    >, // Assuming max 4 heaters/tasks
     update_freq_hz: u32,
 ) {
-    defmt::info!("Heater task {} started. Update frequency: {} Hz", heater_id, update_freq_hz);
+    defmt::info!(
+        "Heater task {} started. Update frequency: {} Hz",
+        heater_id,
+        update_freq_hz
+    );
 
     let max_duty = pwm.get_max_duty();
     pwm.enable(channel);
@@ -191,7 +198,10 @@ pub async fn heater_task(
         let current = *state.current_temp.lock().await;
 
         // Feed the safety monitor with the latest temperature
-        safety.lock().await.check_thermal_state(heater_id, current.to_float());
+        safety
+            .lock()
+            .await
+            .check_thermal_state(heater_id, current.to_float());
 
         let duty = if target <= Fixed16_16::ZERO {
             pid.reset();

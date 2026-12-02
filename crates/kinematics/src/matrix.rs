@@ -1,5 +1,5 @@
 use core::ops::Mul;
-use libm::{sinf, cosf};
+use libm::{cosf, sinf};
 
 #[derive(Debug, Clone, Copy)]
 pub struct Matrix3x3 {
@@ -29,23 +29,11 @@ impl Matrix3x3 {
         let sc = sinf(c_rad);
         let cc = cosf(c_rad);
 
-        let rz = Matrix3x3::new([
-            [cc, -sc, 0.0],
-            [sc, cc, 0.0],
-            [0.0, 0.0, 1.0],
-        ]);
+        let rz = Matrix3x3::new([[cc, -sc, 0.0], [sc, cc, 0.0], [0.0, 0.0, 1.0]]);
 
-        let ry = Matrix3x3::new([
-            [cb, 0.0, sb],
-            [0.0, 1.0, 0.0],
-            [-sb, 0.0, cb],
-        ]);
+        let ry = Matrix3x3::new([[cb, 0.0, sb], [0.0, 1.0, 0.0], [-sb, 0.0, cb]]);
 
-        let rx = Matrix3x3::new([
-            [1.0, 0.0, 0.0],
-            [0.0, ca, -sa],
-            [0.0, sa, ca],
-        ]);
+        let rx = Matrix3x3::new([[1.0, 0.0, 0.0], [0.0, ca, -sa], [0.0, sa, ca]]);
 
         rz * ry * rx
     }

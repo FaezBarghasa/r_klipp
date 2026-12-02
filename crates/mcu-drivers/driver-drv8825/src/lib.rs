@@ -46,7 +46,14 @@ where
 {
     /// Creates a new DRV8825 driver from its control pins.
     pub fn new(step: STEP, dir: DIR, enable: EN, m0: M0, m1: M1, m2: M2) -> Self {
-        Self { step, dir, enable, m0, m1, m2 }
+        Self {
+            step,
+            dir,
+            enable,
+            m0,
+            m1,
+            m2,
+        }
     }
 
     /// Enables the driver (by pulling the nENABLE pin low).
@@ -93,7 +100,6 @@ where
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -103,10 +109,8 @@ mod tests {
     fn test_drv8825_enable_disable() {
         let mut step = PinMock::new(&[]);
         let mut dir = PinMock::new(&[]);
-        let mut enable = PinMock::new(&[
-            Transaction::set(State::Low),
-            Transaction::set(State::High),
-        ]);
+        let mut enable =
+            PinMock::new(&[Transaction::set(State::Low), Transaction::set(State::High)]);
         let mut m0 = PinMock::new(&[]);
         let mut m1 = PinMock::new(&[]);
         let mut m2 = PinMock::new(&[]);
@@ -140,10 +144,7 @@ mod tests {
                 Transaction::set(State::Low),
             ),
         ];
-        let [
-            (m0_0, m1_0, m2_0),
-            (m0_1, m1_1, m2_1),
-        ] = expectations;
+        let [(m0_0, m1_0, m2_0), (m0_1, m1_1, m2_1)] = expectations;
 
         let mut m0 = PinMock::new(&[m0_0, m0_1]);
         let mut m1 = PinMock::new(&[m1_0, m1_1]);
@@ -161,4 +162,3 @@ mod tests {
         m2.done();
     }
 }
-

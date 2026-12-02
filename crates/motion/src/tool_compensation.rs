@@ -84,11 +84,14 @@ mod tests {
     fn test_tool_length_offset_application() {
         let mut manager = ToolTableManager::new();
         // Tool 1: 50mm endmill
-        manager.set_tool(1, ToolEntry {
-            tool_id: 1,
-            length_offset_mm: 50.0,
-            diameter_mm: 6.0,
-        });
+        manager.set_tool(
+            1,
+            ToolEntry {
+                tool_id: 1,
+                length_offset_mm: 50.0,
+                diameter_mm: 6.0,
+            },
+        );
 
         manager.select_tool(1);
         assert_eq!(manager.apply_z_comp(10.0), 10.0); // G49 (comp off)

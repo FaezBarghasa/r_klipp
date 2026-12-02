@@ -4,4 +4,4 @@ pub mod jinja;
 pub mod parser;
 
 pub use jinja::TemplateEngine;
-pub use parser::{parse_case_sensitive_ini, IniConfig};
+pub use parser::{IniConfig, parse_case_sensitive_ini};

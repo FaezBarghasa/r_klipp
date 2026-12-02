@@ -1,5 +1,4 @@
-
-use crate::pnp_peripherals::{PnpPeripheral, PeripheralCmd, PeripheralError};
+use crate::pnp_peripherals::{PeripheralCmd, PeripheralError, PnpPeripheral};
 
 pub struct FlybyHandler {
     // Placeholder for fly-by handler data

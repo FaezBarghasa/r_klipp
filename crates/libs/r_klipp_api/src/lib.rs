@@ -1,7 +1,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
-pub use postcard;
 use heapless::Vec;
+pub use postcard;
 use serde::{Deserialize, Serialize};
 
 /// Current protocol schema version for host <-> MCU communication.
@@ -21,6 +21,7 @@ pub struct Waypoint {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+#[allow(clippy::large_enum_variant)]
 pub enum HostCommand {
     PredictiveTrajectory {
         nurbs_points: Vec<FixedPoint, 16>,
@@ -98,8 +99,13 @@ pub enum McuPayload {
         temps: [f32; 4],
         link_health: LinkHealth,
     },
-    Ack { sequence_id: u32 },
-    ClockSyncReply { host_time_us: u64, mcu_time_ticks: u64 },
+    Ack {
+        sequence_id: u32,
+    },
+    ClockSyncReply {
+        host_time_us: u64,
+        mcu_time_ticks: u64,
+    },
     Fault(FaultCode),
 }
 
@@ -129,7 +135,12 @@ mod tests {
 
     #[test]
     fn test_versioned_postcard_roundtrip() {
-        let msg = HostToMcu::new(42, HostCommand::SyncClock { host_timestamp_us: 12345678 });
+        let msg = HostToMcu::new(
+            42,
+            HostCommand::SyncClock {
+                host_timestamp_us: 12345678,
+            },
+        );
         let mut buf = [0u8; 128];
         let serialized = postcard::to_slice(&msg, &mut buf).unwrap();
 

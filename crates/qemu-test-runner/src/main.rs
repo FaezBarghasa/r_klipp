@@ -103,7 +103,7 @@ fn test_fixed_point() {
     // Simple fixed-point Q16.16 operations
     let a: i32 = 3 << 16; // 3.0
     let b: i32 = 2 << 16; // 2.0
-    let sum = a + b;       // 5.0
+    let sum = a + b; // 5.0
     assert_eq!(sum >> 16, 5);
 
     // Multiplication: (a * b) >> 16

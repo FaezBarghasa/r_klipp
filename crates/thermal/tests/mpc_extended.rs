@@ -11,7 +11,6 @@ fn test_mpc_engine_converges_to_250c() {
         hysteresis_temp_c: 5.0,
     };
 
-
     let mut engine = MpcThermalEngine::new(
         (0.95, 0.05, 0.0, 0.90), // A matrix
         (0.1, 0.02),             // B matrix
@@ -25,7 +24,7 @@ fn test_mpc_engine_converges_to_250c() {
         0.05,                    // Kp
         0.01,                    // Feedforward loss
         watchdog_config,
-        0,                       // initial timestamp ms
+        0, // initial timestamp ms
     );
 
     let mut current_temp = 25.0f32;
@@ -43,7 +42,11 @@ fn test_mpc_engine_converges_to_250c() {
     }
 
     // After 50 seconds, the temperature should have ramped significantly toward target
-    assert!(current_temp > 200.0, "Thermal plant should have heated up toward 250C, got {}", current_temp);
+    assert!(
+        current_temp > 200.0,
+        "Thermal plant should have heated up toward 250C, got {}",
+        current_temp
+    );
 }
 
 #[test]
@@ -55,7 +58,6 @@ fn test_mpc_engine_estop_cuts_heater_power() {
         runaway_timeout_ms: 5000,
         hysteresis_temp_c: 5.0,
     };
-
 
     let mut engine = MpcThermalEngine::new(
         (0.98, 0.02, 0.0, 0.95),
@@ -75,7 +77,10 @@ fn test_mpc_engine_estop_cuts_heater_power() {
 
     // Initial step: full power requested
     let initial_power = engine.step(25.0, 25.0, 0.0, 100);
-    assert!(initial_power > 0.0, "Initial heating power should be active");
+    assert!(
+        initial_power > 0.0,
+        "Initial heating power should be active"
+    );
 
     // Over-temperature triggers emergency stop
     let mut power = initial_power;
@@ -85,7 +90,8 @@ fn test_mpc_engine_estop_cuts_heater_power() {
             break;
         }
     }
-    assert_eq!(power, 0.0, "Over-temperature must trigger watchdog and cut power to 0.0");
-
+    assert_eq!(
+        power, 0.0,
+        "Over-temperature must trigger watchdog and cut power to 0.0"
+    );
 }
-

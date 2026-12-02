@@ -1,7 +1,7 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use motion::smart_controller::{SmartController, ControlMode};
-use motion::tuner_trait::TuningDomain;
+use criterion::{Criterion, black_box, criterion_group, criterion_main};
 use motion::motion_tuner::MotionStepTuner;
+use motion::smart_controller::{ControlMode, SmartController};
+use motion::tuner_trait::TuningDomain;
 
 fn pid_benchmark(c: &mut Criterion) {
     let mut smart_controller = SmartController::new(TuningDomain::Temperature, 1.0, 0.1, 0.01);

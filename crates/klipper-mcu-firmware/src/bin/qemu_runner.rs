@@ -2,7 +2,7 @@
 #![no_main]
 
 use cortex_m_rt::entry;
-use cortex_m_semihosting::{hprintln, debug};
+use cortex_m_semihosting::{debug, hprintln};
 use stm32f4xx_hal as _;
 
 #[panic_handler]

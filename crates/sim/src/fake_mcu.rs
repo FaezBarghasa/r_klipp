@@ -93,10 +93,7 @@ impl SimMcu {
             },
             McuCommand::AdcRead { pin } if pin == "temp_sensor" => {
                 // Simulate a temperature reading
-                McuResponse::AdcValue {
-                    pin,
-                    value: 65.5,
-                }
+                McuResponse::AdcValue { pin, value: 65.5 }
             }
             McuCommand::AdcRead { pin } => McuResponse::AdcValue { pin, value: 0.0 },
             McuCommand::EmergencyStop => McuResponse::Shutdown {

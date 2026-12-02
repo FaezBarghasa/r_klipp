@@ -1,7 +1,7 @@
 //! Integration tests for klipper-proto codec, clock sync, and connection lifecycle.
 
-use klipper_proto::codec::{StepEncoder, StepPacket};
 use klipper_proto::clock_sync::DpllClockSync;
+use klipper_proto::codec::{StepEncoder, StepPacket};
 use klipper_proto::connection::{ConnectionManager, ConnectionState};
 use klipper_proto::registry::CommandRegistry;
 
@@ -64,5 +64,8 @@ fn test_connection_state_machine() {
     assert!(conn.check_health(1400).is_ok());
 
     assert!(conn.check_health(2500).is_err());
-    assert!(matches!(conn.state, ConnectionState::Reconnecting { attempt: 1 }));
+    assert!(matches!(
+        conn.state,
+        ConnectionState::Reconnecting { attempt: 1 }
+    ));
 }

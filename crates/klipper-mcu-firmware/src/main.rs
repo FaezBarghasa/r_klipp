@@ -12,9 +12,9 @@ pub mod heater;
 pub mod proto_bridge;
 pub mod safety;
 pub mod stepper;
-pub mod transport;
 pub mod task_spawner;
+pub mod transport;
 
 // Panic handler & logging
-use panic_probe as _;
 use defmt_rtt as _;
+use panic_probe as _;

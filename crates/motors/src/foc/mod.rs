@@ -39,7 +39,14 @@ impl FocController {
         Self {}
     }
 
-    pub fn step(&mut self, i_a: f32, i_b: f32, i_c: f32, angle: f32, target_iq: f32) -> (f32, f32, f32) {
+    pub fn step(
+        &mut self,
+        i_a: f32,
+        i_b: f32,
+        i_c: f32,
+        angle: f32,
+        target_iq: f32,
+    ) -> (f32, f32, f32) {
         let (alpha, beta) = clarke_transform(i_a, i_b, i_c);
         let (_d, q) = park_transform(alpha, beta, angle);
 

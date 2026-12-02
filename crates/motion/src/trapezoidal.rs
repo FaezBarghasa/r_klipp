@@ -32,7 +32,10 @@ pub enum TrapezoidalError {
 
 impl TrapezoidalProfile {
     /// Plans a constant acceleration/deceleration trapezoidal move.
-    pub fn plan(distance: f64, mut constraints: TrapezoidalConstraints) -> Result<Self, TrapezoidalError> {
+    pub fn plan(
+        distance: f64,
+        mut constraints: TrapezoidalConstraints,
+    ) -> Result<Self, TrapezoidalError> {
         if distance <= 0.0 {
             return Err(TrapezoidalError::ZeroDistance);
         }
@@ -65,15 +68,31 @@ impl TrapezoidalProfile {
             // 2a * distance = 2 * v_peak^2 - v_entry^2 - v_exit^2
             // v_peak^2 = (2a * distance + v_entry^2 + v_exit^2) / 2
             let v_peak_sq = (2.0 * a * distance + v_entry * v_entry + v_exit * v_exit) / 2.0;
-            let v_peak = if v_peak_sq > 0.0 { v_peak_sq.sqrt().min(v_max) } else { v_entry };
+            let v_peak = if v_peak_sq > 0.0 {
+                v_peak_sq.sqrt().min(v_max)
+            } else {
+                v_entry
+            };
             let d_accel = (v_peak * v_peak - v_entry * v_entry).max(0.0) / (2.0 * a);
             let d_decel = (v_peak * v_peak - v_exit * v_exit).max(0.0) / (2.0 * a);
             (v_peak, d_accel, d_decel, 0.0)
         };
 
-        let t_accel = if a > 0.0 { (v_cruise - v_entry).abs() / a } else { 0.0 };
-        let t_decel = if a > 0.0 { (v_cruise - v_exit).abs() / a } else { 0.0 };
-        let t_cruise = if v_cruise > 0.0 { d_cruise / v_cruise } else { 0.0 };
+        let t_accel = if a > 0.0 {
+            (v_cruise - v_entry).abs() / a
+        } else {
+            0.0
+        };
+        let t_decel = if a > 0.0 {
+            (v_cruise - v_exit).abs() / a
+        } else {
+            0.0
+        };
+        let t_cruise = if v_cruise > 0.0 {
+            d_cruise / v_cruise
+        } else {
+            0.0
+        };
         let total_time = t_accel + t_cruise + t_decel;
 
         Ok(Self {
@@ -138,7 +157,11 @@ impl TrapezoidalProfile {
     }
 
     /// Computes the exact series of timer ticks (ARR values) for each step pulse.
-    pub fn compute_step_intervals(&self, steps_per_mm: f64, timer_freq_hz: f64) -> heapless::Vec<u32, 512> {
+    pub fn compute_step_intervals(
+        &self,
+        steps_per_mm: f64,
+        timer_freq_hz: f64,
+    ) -> heapless::Vec<u32, 512> {
         let mut intervals = heapless::Vec::new();
         let total_steps = (self.distance * steps_per_mm).round() as usize;
 

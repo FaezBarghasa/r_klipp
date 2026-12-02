@@ -48,10 +48,7 @@ impl MachineManager {
 
         let hostname = hostname::get()
             .map(|h| h.to_string_lossy().to_string())
-            .or_else(|_| {
-                fs::read_to_string("/etc/hostname")
-                    .map(|s| s.trim().to_string())
-            })
+            .or_else(|_| fs::read_to_string("/etc/hostname").map(|s| s.trim().to_string()))
             .unwrap_or_else(|_| "r-klipp-host".to_string());
 
         let os = fs::read_to_string("/etc/os-release")
@@ -164,7 +161,8 @@ impl MachineManager {
                         let steal = parts.get(7).copied().unwrap_or(0);
 
                         let idle_time = idle + iowait;
-                        let total_time = user + nice + system + idle + iowait + irq + softirq + steal;
+                        let total_time =
+                            user + nice + system + idle + iowait + irq + softirq + steal;
 
                         let mut prev = self.prev_cpu_times.write().await;
                         if let Some((prev_idle, prev_total)) = *prev {
@@ -174,7 +172,9 @@ impl MachineManager {
                             *prev = Some((idle_time, total_time));
 
                             if diff_total > 0 {
-                                let usage = (diff_total.saturating_sub(diff_idle) as f32 / diff_total as f32) * 100.0;
+                                let usage = (diff_total.saturating_sub(diff_idle) as f32
+                                    / diff_total as f32)
+                                    * 100.0;
                                 return (usage * 10.0).round() / 10.0;
                             }
                         } else {
@@ -189,7 +189,9 @@ impl MachineManager {
         if let Ok(loadavg) = fs::read_to_string("/proc/loadavg") {
             if let Some(one_min) = loadavg.split_whitespace().next() {
                 if let Ok(val) = one_min.parse::<f32>() {
-                    let cpu_count = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4) as f32;
+                    let cpu_count = std::thread::available_parallelism()
+                        .map(|n| n.get())
+                        .unwrap_or(4) as f32;
                     let pct = ((val / cpu_count) * 100.0).clamp(0.0, 100.0);
                     return (pct * 10.0).round() / 10.0;
                 }
@@ -205,7 +207,8 @@ impl MachineManager {
         if let Ok(entries) = fs::read_dir(net_dir) {
             for entry in entries.flatten() {
                 let name = entry.file_name().to_string_lossy().to_string();
-                if name.starts_with("can") || name.starts_with("vcan") || name.starts_with("slcan") {
+                if name.starts_with("can") || name.starts_with("vcan") || name.starts_with("slcan")
+                {
                     interfaces.push(name);
                 } else {
                     // Check type 280 (ARPHRD_CAN) if available
@@ -235,12 +238,24 @@ impl MachineManager {
                 let pid_path = path.join("idProduct");
 
                 if vid_path.exists() && pid_path.exists() {
-                    let vid = fs::read_to_string(vid_path).unwrap_or_default().trim().to_string();
-                    let pid = fs::read_to_string(pid_path).unwrap_or_default().trim().to_string();
+                    let vid = fs::read_to_string(vid_path)
+                        .unwrap_or_default()
+                        .trim()
+                        .to_string();
+                    let pid = fs::read_to_string(pid_path)
+                        .unwrap_or_default()
+                        .trim()
+                        .to_string();
 
                     if !vid.is_empty() && !pid.is_empty() {
-                        let mfg = fs::read_to_string(path.join("manufacturer")).unwrap_or_default().trim().to_string();
-                        let prod = fs::read_to_string(path.join("product")).unwrap_or_default().trim().to_string();
+                        let mfg = fs::read_to_string(path.join("manufacturer"))
+                            .unwrap_or_default()
+                            .trim()
+                            .to_string();
+                        let prod = fs::read_to_string(path.join("product"))
+                            .unwrap_or_default()
+                            .trim()
+                            .to_string();
 
                         let desc = match (mfg.is_empty(), prod.is_empty()) {
                             (false, false) => format!("{}:{} {} {}", vid, pid, mfg, prod),

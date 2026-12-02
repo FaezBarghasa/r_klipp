@@ -31,7 +31,12 @@ impl DpllClockSync {
 
     /// Adds a round-trip ping sample: host_send_us -> mcu_ticks -> host_recv_us.
     /// Filters out packets with excessive latency jitter (>3x minimum RTT).
-    pub fn add_sample(&mut self, host_send_us: u64, mcu_time_ticks: u64, host_recv_us: u64) -> bool {
+    pub fn add_sample(
+        &mut self,
+        host_send_us: u64,
+        mcu_time_ticks: u64,
+        host_recv_us: u64,
+    ) -> bool {
         let rtt = host_recv_us.saturating_sub(host_send_us);
         if rtt == 0 {
             return false;

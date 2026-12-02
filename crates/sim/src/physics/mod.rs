@@ -61,7 +61,8 @@ impl ThermalPlantModel {
             return self.current_temp_c;
         }
 
-        let heat_loss_w = (self.current_temp_c - self.ambient_temp_c) / self.thermal_resistance_k_per_w;
+        let heat_loss_w =
+            (self.current_temp_c - self.ambient_temp_c) / self.thermal_resistance_k_per_w;
         let net_heat_w = heater_power_w - heat_loss_w;
         let delta_t = (net_heat_w / self.thermal_capacitance_j_per_k) * dt_s;
 

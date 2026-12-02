@@ -1,8 +1,8 @@
 //! Tests for the motion planner's determinism and correctness.
 
-use motion::trapezoidal::{TrapezoidalConstraints, TrapezoidalProfile};
 use motion::lookahead::LookaheadQueue;
-use motion::planner::{plan_segment, MotionConstraints};
+use motion::planner::{MotionConstraints, plan_segment};
+use motion::trapezoidal::{TrapezoidalConstraints, TrapezoidalProfile};
 use nalgebra::Vector3;
 
 #[test]
@@ -45,11 +45,15 @@ fn test_lookahead_queue_determinism() {
     let mut q1: LookaheadQueue<16> = LookaheadQueue::new(0.05);
     let mut q2: LookaheadQueue<16> = LookaheadQueue::new(0.05);
 
-    q1.push_move([0.0, 0.0, 0.0], [50.0, 0.0, 0.0], 80.0, 1000.0).unwrap();
-    q1.push_move([50.0, 0.0, 0.0], [50.0, 50.0, 0.0], 80.0, 1000.0).unwrap();
+    q1.push_move([0.0, 0.0, 0.0], [50.0, 0.0, 0.0], 80.0, 1000.0)
+        .unwrap();
+    q1.push_move([50.0, 0.0, 0.0], [50.0, 50.0, 0.0], 80.0, 1000.0)
+        .unwrap();
 
-    q2.push_move([0.0, 0.0, 0.0], [50.0, 0.0, 0.0], 80.0, 1000.0).unwrap();
-    q2.push_move([50.0, 0.0, 0.0], [50.0, 50.0, 0.0], 80.0, 1000.0).unwrap();
+    q2.push_move([0.0, 0.0, 0.0], [50.0, 0.0, 0.0], 80.0, 1000.0)
+        .unwrap();
+    q2.push_move([50.0, 0.0, 0.0], [50.0, 50.0, 0.0], 80.0, 1000.0)
+        .unwrap();
 
     let m1 = q1.pop_move().unwrap();
     let m2 = q2.pop_move().unwrap();

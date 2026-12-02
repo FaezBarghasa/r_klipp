@@ -32,7 +32,12 @@ pub struct VirtualThermodynamicsSensor {
 }
 
 impl VirtualThermodynamicsSensor {
-    pub fn new(adc_channel: usize, pwm_channel: usize, thermal_mass: f32, dissipation: f32) -> Self {
+    pub fn new(
+        adc_channel: usize,
+        pwm_channel: usize,
+        thermal_mass: f32,
+        dissipation: f32,
+    ) -> Self {
         Self {
             adc_channel,
             pwm_channel,

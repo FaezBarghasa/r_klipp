@@ -38,7 +38,7 @@ impl ClockSyncModel {
         for i in 0..local_history.len() {
             let x = local_history[i].wrapping_sub(x0) as f64;
             let y = master_history[i] as f64;
-            
+
             sum_x += x;
             sum_y += y;
             sum_xx += x * x;
@@ -46,12 +46,16 @@ impl ClockSyncModel {
         }
 
         let denominator = n * sum_xx - sum_x * sum_x;
-        let abs_denom = if denominator < 0.0 { -denominator } else { denominator };
-        
+        let abs_denom = if denominator < 0.0 {
+            -denominator
+        } else {
+            denominator
+        };
+
         if abs_denom > 1e-9 {
             self.slope = (n * sum_xy - sum_x * sum_y) / denominator;
             let local_intercept = (sum_y - self.slope * sum_x) / n;
-            
+
             self.intercept = local_intercept - self.slope * (x0 as f64);
             self.last_local_ticks = *local_history.last().unwrap();
             self.is_locked = true;

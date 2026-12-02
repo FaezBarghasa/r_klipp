@@ -1,41 +1,43 @@
-use dioxus::prelude::*;
 use crate::state::*;
 use crate::ui::*;
+use dioxus::prelude::*;
 
 #[component]
 pub fn FarmView() -> Element {
-    let printers = use_signal(|| vec![
-        FarmPrinter {
-            id: "p1".to_string(),
-            name: "Voron 2.4 (350mm)".to_string(),
-            ip_address: "192.168.1.101".to_string(),
-            status: "printing".to_string(),
-            progress: 68.4,
-            current_file: "Voron_Cube_V2.gcode".to_string(),
-            nozzle_temp: 215.0,
-            bed_temp: 60.0,
-        },
-        FarmPrinter {
-            id: "p2".to_string(),
-            name: "RatRig V-Core 3".to_string(),
-            ip_address: "192.168.1.102".to_string(),
-            status: "printing".to_string(),
-            progress: 89.2,
-            current_file: "Dragon_Articulated.gcode".to_string(),
-            nozzle_temp: 240.0,
-            bed_temp: 80.0,
-        },
-        FarmPrinter {
-            id: "p3".to_string(),
-            name: "Voron V0.2 (Mini)".to_string(),
-            ip_address: "192.168.1.103".to_string(),
-            status: "standby".to_string(),
-            progress: 100.0,
-            current_file: "None".to_string(),
-            nozzle_temp: 24.0,
-            bed_temp: 23.0,
-        },
-    ]);
+    let printers = use_signal(|| {
+        vec![
+            FarmPrinter {
+                id: "p1".to_string(),
+                name: "Voron 2.4 (350mm)".to_string(),
+                ip_address: "192.168.1.101".to_string(),
+                status: "printing".to_string(),
+                progress: 68.4,
+                current_file: "Voron_Cube_V2.gcode".to_string(),
+                nozzle_temp: 215.0,
+                bed_temp: 60.0,
+            },
+            FarmPrinter {
+                id: "p2".to_string(),
+                name: "RatRig V-Core 3".to_string(),
+                ip_address: "192.168.1.102".to_string(),
+                status: "printing".to_string(),
+                progress: 89.2,
+                current_file: "Dragon_Articulated.gcode".to_string(),
+                nozzle_temp: 240.0,
+                bed_temp: 80.0,
+            },
+            FarmPrinter {
+                id: "p3".to_string(),
+                name: "Voron V0.2 (Mini)".to_string(),
+                ip_address: "192.168.1.103".to_string(),
+                status: "standby".to_string(),
+                progress: 100.0,
+                current_file: "None".to_string(),
+                nozzle_temp: 24.0,
+                bed_temp: 23.0,
+            },
+        ]
+    });
 
     rsx! {
         div {

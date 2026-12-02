@@ -37,7 +37,7 @@ pub fn parse_ini(content: &str) -> Result<ParsedConfig, MigrationError> {
             let split_pos = line.find('=').or_else(|| line.find(':'));
             if let Some(pos) = split_pos {
                 let key = line[..pos].trim().to_string();
-                let value = line[pos+1..].trim().to_string();
+                let value = line[pos + 1..].trim().to_string();
                 if let Some(section) = config.get_mut(section_name) {
                     section.insert(key, value);
                 }
